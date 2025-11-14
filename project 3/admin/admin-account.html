@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Account Management</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        margin: 24px 24px 24px 240px;
+        max-width: 1100px;
+        background: #000000;
+        color:#0f172a;
+        position: relative;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image:
+          radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%),
+          radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%),
+          radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body::after {
+        content: '';
+        position: fixed;
+        top: -10%; right: 15%;
+        width: 600px; height: 600px;
+        background-image:
+          radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%),
+          radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%),
+          radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%),
+          radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%);
+        transform: rotate(-15deg);
+        pointer-events: none; z-index: 0;
+      }
+      body > * { position: relative; z-index: 1; }
+
+      h1 { margin: 0 0 16px; color: #ffffff; text-shadow: 0 4px 12px rgba(255,0,0,0.6), 0 2px 4px rgba(255,0,0,0.4); }
+
+      /* Layout */
+      form, .toolbar { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 8px; align-items: end; }
+      form input, form select { padding: 10px; width: 100%; box-sizing: border-box; }
+      form > div { display:flex; flex-direction: column; gap:4px; }
+      form label { font-weight: 600; font-size: 14px; color: #000000; margin-bottom: 4px; background: rgba(255,255,255,0.9); padding: 4px 8px; border-radius: 4px; width: fit-content; }
+      .permissions-container { margin-top: 16px; }
+      .perm-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .perm-list li { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fafafa; }
+      .perm-list input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; margin-top: 2px; flex-shrink: 0; }
+      .perm-list label { font-size: 13px; color: #333; cursor: pointer; flex: 1; }
+      .perm-list .page-name { font-weight: 500; display: block; }
+      .access-level { font-size: 11px; color: #666; font-style: italic; display: block; margin-top: 2px; }
+
+      /* Controls */
+      button { padding: 10px 14px; cursor: pointer; border:1px solid #e5e7eb; background:#fff; border-radius:8px; transition: background .15s, box-shadow .15s, transform .02s; }
+      button:hover { background:#f3f4f6; }
+      button:active { transform: translateY(1px); }
+      input, select, textarea { border:1px solid #e5e7eb; border-radius:8px; background:#fff; }
+      input:focus, select:focus, textarea:focus { outline: none; border-color:#94b8ff; box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
+
+      /* Panels */
+      .toolbar, form, .filters { background:#fff; border:2px solid #000; border-radius:10px; padding:12px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .panel { border: 2px solid #000; border-radius: 8px; padding: 12px; background: #fff; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+
+      /* Table */
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background: #f6f6f6; }
+      tbody tr:nth-child(even) { background: #fafafa; }
+
+      .right { text-align: right; }
+      .muted { color: #666; font-size: 12px; }
+      .row-actions { display: flex; gap: 6px; }
+      #status { margin-top: 8px; min-height: 20px; }
+      .error { color: #b00020; }
+      .success { color: #0a7b34; }
+      .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f1f1; }
+      .badge.admin { background: #e3f2fd; color: #1565c0; }
+      .badge.tech { background: #fff3e0; color: #e65100; }
+      .badge.cashier { background: #f3e5f5; color: #6a1b9a; }
+      .badge.active { background: #e8f5e9; color: #1b5e20; }
+      .badge.inactive { background: #ffebee; color: #c62828; }
+      .badge.va { background: #fff9c4; color: #f57f17; }
+      .badge.sales { background: #e1f5fe; color: #01579b; }
+      .badge.techarea { background: #f3e5f5; color: #4a148c; }
+      .badge.no-access { background: #ffebee; color: #c62828; border: 1px solid #ef5350; }
+
+      /* Sidebar */
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+
+      /* Modal */
+      .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; }
+      .modal-overlay.show { display: flex; }
+      .modal-card { background: #fff; border: 2px solid #000; border-radius: 12px; box-shadow: 0 8px 24px rgba(255,0,0,0.6); max-width: 920px; width: calc(100% - 40px); max-height: 90vh; overflow: auto; }
+      .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 2px solid #000; background: #f8fafc; }
+      .modal-title { margin: 0; font-size: 18px; font-weight: 700; }
+      .modal-close { background: #fff; border: 2px solid #000; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 700; }
+      .modal-close:hover { background: #f3f4f6; }
+      .modal-body { padding: 16px; }
+      .modal-grid { display: grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap: 16px; }
+      .modal-grid .full { grid-column: 1 / -1; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
+      .perm-section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #fafafa; }
+      .perm-grid { display: grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap: 8px; }
+
+      @media (max-width: 950px) {
+        form, .toolbar { grid-template-columns: 1fr; }
+        .modal-grid { grid-template-columns: 1fr; }
+        .perm-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="../index.html">Inventory</a>
+      <a href="../pc-build-tracker.html">PC Build Tracker</a>
+      <a href="../follow-up.html">Follow Up</a>
+      <a href="../service-tracker.html">Service Tracker</a>
+      <a href="../service-history.html">Service History</a>
+      <a href="../build-history.html">Build History</a>
+      <a href="../pc-breakdown.html">VA Platform</a>
+      <a href="../pc-breakdown-history.html">VA Records</a>
+      <a href="../bundle-presets.html">Bundle Presets</a>
+      <a href="../technical-area.html">Technical Area</a>
+      <a href="../technician-logs.html">Technician Logs</a>
+      <a href="../cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin-account.html">Admin Accounts</a>
+      <a href="#" class="logout-btn" onclick="logout(event)">Logout</a>
+    </aside>
+    <script>
+      // Admin-only guard + highlight
+      function getCurrentUser() { try { return JSON.parse(sessionStorage.getItem('currentUser')||'null'); } catch { return null; } }
+      function getAdminUser() { try { return JSON.parse(sessionStorage.getItem('adminUser')||'null'); } catch { return null; } }
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+        });
+        const user = getCurrentUser();
+        const admin = getAdminUser();
+        // Allow either a logged-in admin account (role==='admin') or an adminUser session (from admin-login)
+        const isAdmin = (user && user.role === 'admin') || !!admin;
+        if (!isAdmin) { window.location.href = '../login.html'; return; }
+      });
+      // Logout function
+      function logout(e) {
+        e.preventDefault();
+        sessionStorage.removeItem('currentUser');
+        sessionStorage.removeItem('adminUser');
+        window.location.href = '../login.html';
+      }
+    </script>
+    <h1>Admin Account Management</h1>
+
+    <form id="account-form">
+      <div>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" required placeholder="e.g. john.doe" />
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required placeholder="e.g. john@example.com" />
+      </div>
+      <div>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="6" required placeholder="min 6 characters" />
+      </div>
+      <div>
+        <label for="password2">Confirm Password</label>
+        <input id="password2" name="password2" type="password" minlength="6" required placeholder="retype password" />
+      </div>
+      <div>
+        <label for="role">Role</label>
+        <select id="role" name="role" required>
+          <option value="admin">Admin</option>
+          <option value="va">VA (Virtual Assistant)</option>
+          <option value="sales">Sales</option>
+          <option value="technician">Technician</option>
+          <option value="cashier">Cashier</option>
+        </select>
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status" name="status" required>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div>
+        <label for="buildKind">PC Build Kind (pc-build-tracker)</label>
+        <select id="buildKind" name="buildKind">
+          <option value="bundle" selected>Bundle Build</option>
+          <option value="custom">Custom Build</option>
+        </select>
+      </div>
+      <div>
+        <button type="submit">Add Account</button>
+      </div>
+    </form>
+
+    <div class="panel" style="margin-top: 16px;">
+      <h3 style="margin: 0 0 12px; font-size: 16px;">Permissions & Access Rules</h3>
+      <p style="font-size: 13px; color: #666; margin-bottom: 16px;">Check each page that the account can access. Unchecked pages will not be visible to the user.</p>
+      <div class="permissions-container">
+        <ul class="perm-list">
+          <!-- VA Permissions -->
+          <li>
+            <input type="checkbox" id="va-inventory" />
+            <label for="va-inventory">
+              <span class="page-name">Inventory</span>
+              <span class="access-level">VA - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="va-followup" />
+            <label for="va-followup">
+              <span class="page-name">Follow Up</span>
+              <span class="access-level">VA - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="va-service-tracker" />
+            <label for="va-service-tracker">
+              <span class="page-name">Service Tracker</span>
+              <span class="access-level">VA - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="va-service-history" />
+            <label for="va-service-history">
+              <span class="page-name">Service History</span>
+              <span class="access-level">VA - View Only</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="va-pc-build" />
+            <label for="va-pc-build">
+              <span class="page-name">PC Build Tracker</span>
+              <span class="access-level">VA - View Only</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="va-build-history" />
+            <label for="va-build-history">
+              <span class="page-name">Build History</span>
+              <span class="access-level">VA - View Only</span>
+            </label>
+          </li>
+          <!-- Sales Permissions -->
+          <li>
+            <input type="checkbox" id="sales-inventory" />
+            <label for="sales-inventory">
+              <span class="page-name">Inventory</span>
+              <span class="access-level">Sales - View Only</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="sales-pc-build" />
+            <label for="sales-pc-build">
+              <span class="page-name">PC Build Tracker</span>
+              <span class="access-level">Sales - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="sales-build-history" />
+            <label for="sales-build-history">
+              <span class="page-name">Build History</span>
+              <span class="access-level">Sales - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="sales-bundle-presets" />
+            <label for="sales-bundle-presets">
+              <span class="page-name">Bundle Presets</span>
+              <span class="access-level">Sales - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="sales-followup" />
+            <label for="sales-followup">
+              <span class="page-name">Follow Up</span>
+              <span class="access-level">Sales - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="sales-cashier" />
+            <label for="sales-cashier">
+              <span class="page-name">Cashier</span>
+              <span class="access-level">Sales - Full Access</span>
+            </label>
+          </li>
+          <!-- Tech Area Permissions -->
+          <li>
+            <input type="checkbox" id="tech-technical-area" />
+            <label for="tech-technical-area">
+              <span class="page-name">Technical Area</span>
+              <span class="access-level">Tech - Full Access</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="tech-technician-logs" />
+            <label for="tech-technician-logs">
+              <span class="page-name">Technician Logs</span>
+              <span class="access-level">Tech - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="tech-pc-breakdown" />
+            <label for="tech-pc-breakdown">
+              <span class="page-name">VA Platform</span>
+              <span class="access-level">Tech - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="tech-pc-breakdown-history" />
+            <label for="tech-pc-breakdown-history">
+              <span class="page-name">VA Records</span>
+              <span class="access-level">Tech - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="tech-service-tracker" />
+            <label for="tech-service-tracker">
+              <span class="page-name">Service Tracker</span>
+              <span class="access-level">Tech - View & Edit</span>
+            </label>
+          </li>
+          <li>
+            <input type="checkbox" id="tech-inventory" />
+            <label for="tech-inventory">
+              <span class="page-name">Inventory</span>
+              <span class="access-level">Tech - View Only</span>
+            </label>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="toolbar" style="grid-template-columns: 1fr auto auto; margin-top: 12px;">
+      <input id="search" type="search" placeholder="Search by username or email" />
+      <select id="filter-role" style="padding: 10px;">
+        <option value="">All Roles</option>
+        <option value="admin">Admin</option>
+        <option value="va">VA</option>
+        <option value="sales">Sales</option>
+        <option value="technician">Technician</option>
+        <option value="cashier">Cashier</option>
+      </select>
+      <span class="muted" id="count">0 accounts</span>
+    </div>
+
+    <table class="panel" style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Permissions</th>
+          <th>Created</th>
+          <th>Last Login</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="accounts-body"></tbody>
+    </table>
+
+    <div id="status-msg" class="muted"></div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-modal" class="modal-overlay" data-id="">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title">Edit Profile</h3>
+          <button id="m-close" class="modal-close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-grid">
+            <div>
+              <label for="m-username">Username</label>
+              <input id="m-username" type="text" />
+            </div>
+            <div>
+              <label for="m-email">Email</label>
+              <input id="m-email" type="email" />
+            </div>
+            <div>
+              <label for="m-role">Role</label>
+              <select id="m-role">
+                <option value="admin">Admin</option>
+                <option value="va">VA</option>
+                <option value="sales">Sales</option>
+                <option value="technician">Technician</option>
+                <option value="cashier">Cashier</option>
+              </select>
+            </div>
+            <div>
+              <label for="m-status">Status</label>
+              <select id="m-status">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div>
+              <label for="m-build-kind">PC Build Kind (pc-build-tracker)</label>
+              <select id="m-build-kind">
+                <option value="bundle">Bundle Build</option>
+                <option value="custom">Custom Build</option>
+              </select>
+            </div>
+            <div class="full perm-section">
+              <div style="font-weight:700; margin-bottom:8px;">Permissions</div>
+              <div class="perm-grid">
+                <div>
+                  <div style="font-weight:600; margin-bottom:6px;">VA</div>
+                  <label><input type="checkbox" id="m-va-inventory" /> Inventory</label><br />
+                  <label><input type="checkbox" id="m-va-followup" /> Follow Up</label><br />
+                  <label><input type="checkbox" id="m-va-service-tracker" /> Service Tracker</label><br />
+                  <label><input type="checkbox" id="m-va-service-history" /> Service History</label><br />
+                  <label><input type="checkbox" id="m-va-pc-build" /> PC Build Tracker</label><br />
+                  <label><input type="checkbox" id="m-va-build-history" /> Build History</label>
+                </div>
+                <div>
+                  <div style="font-weight:600; margin-bottom:6px;">Sales</div>
+                  <label><input type="checkbox" id="m-sales-inventory" /> Inventory</label><br />
+                  <label><input type="checkbox" id="m-sales-pc-build" /> PC Build Tracker</label><br />
+                  <label><input type="checkbox" id="m-sales-build-history" /> Build History</label><br />
+                  <label><input type="checkbox" id="m-sales-bundle-presets" /> Bundle Presets</label><br />
+                  <label><input type="checkbox" id="m-sales-followup" /> Follow Up</label><br />
+                  <label><input type="checkbox" id="m-sales-cashier" /> Cashier</label>
+                </div>
+                <div>
+                  <div style="font-weight:600; margin-bottom:6px;">Technical Area</div>
+                  <label><input type="checkbox" id="m-tech-technical-area" /> Technical Area</label><br />
+                  <label><input type="checkbox" id="m-tech-technician-logs" /> Technician Logs</label><br />
+                  <label><input type="checkbox" id="m-tech-pc-breakdown" /> VA Platform</label><br />
+                  <label><input type="checkbox" id="m-tech-pc-breakdown-history" /> VA Records</label><br />
+                  <label><input type="checkbox" id="m-tech-service-tracker" /> Service Tracker</label><br />
+                  <label><input type="checkbox" id="m-tech-inventory" /> Inventory</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="m-cancel" class="modal-close">Cancel</button>
+          <button id="m-save" class="btn primary">Save changes</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      // Firebase v10+ via ESM CDN
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, push, set, onValue, update, remove } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      // Your Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      // DOM elements
+      const form = document.getElementById('account-form');
+      const tbody = document.getElementById('accounts-body');
+      const statusEl = document.getElementById('status-msg');
+      const countEl = document.getElementById('count');
+      const searchEl = document.getElementById('search');
+      const customCountEl = document.getElementById('custom-builds-count');
+      const filterRoleEl = document.getElementById('filter-role');
+
+      // Crypto helpers (salted SHA-256)
+      const enc = new TextEncoder();
+      function bytesToHex(bytes) {
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      async function sha256Hex(input) {
+        const buf = await crypto.subtle.digest('SHA-256', enc.encode(input));
+        return bytesToHex(new Uint8Array(buf));
+      }
+      function generateSalt(len = 16) {
+        const b = new Uint8Array(len);
+        crypto.getRandomValues(b);
+        return bytesToHex(b);
+      }
+      async function hashPassword(password, salt) {
+        return sha256Hex(`${salt}:${password}`);
+      }
+
+      // Permission checkboxes
+      const vaPerms = {
+        inventory: document.getElementById('va-inventory'),
+        followup: document.getElementById('va-followup'),
+        serviceTracker: document.getElementById('va-service-tracker'),
+        serviceHistory: document.getElementById('va-service-history'),
+        pcBuild: document.getElementById('va-pc-build'),
+        buildHistory: document.getElementById('va-build-history')
+      };
+      const salesPerms = {
+        inventory: document.getElementById('sales-inventory'),
+        pcBuild: document.getElementById('sales-pc-build'),
+        buildHistory: document.getElementById('sales-build-history'),
+        bundlePresets: document.getElementById('sales-bundle-presets'),
+        followup: document.getElementById('sales-followup'),
+        cashier: document.getElementById('sales-cashier')
+      };
+      const techPerms = {
+        technicalArea: document.getElementById('tech-technical-area'),
+        technicianLogs: document.getElementById('tech-technician-logs'),
+        pcBreakdown: document.getElementById('tech-pc-breakdown'),
+        pcBreakdownHistory: document.getElementById('tech-pc-breakdown-history'),
+        serviceTracker: document.getElementById('tech-service-tracker'),
+        inventory: document.getElementById('tech-inventory')
+      };
+
+      const accountsRef = ref(db, 'admin/accounts');
+      let accountsCache = {}; // { id: { ...account } }
+
+      function fmtDate(ts) {
+        if (!ts) return '-';
+        try { return new Date(ts).toLocaleString(); } catch { return '-'; }
+      }
+      function setStatus(msg, kind = 'muted') {
+        statusEl.className = kind;
+        statusEl.textContent = msg || '';
+      }
+
+      function roleBadge(role) {
+        let cls = 'badge cashier';
+        if (role === 'admin') cls = 'badge admin';
+        else if (role === 'va') cls = 'badge va';
+        else if (role === 'sales') cls = 'badge sales';
+        else if (role === 'technician') cls = 'badge tech';
+        return `<span class="${cls}">${role}</span>`;
+      }
+
+      function statusBadge(status) {
+        const cls = status === 'active' ? 'badge active' : 'badge inactive';
+        return `<span class="${cls}">${status}</span>`;
+      }
+
+      function permissionsBadges(permissions, role) {
+        if (!permissions) return role==='admin' ? '<span class="badge admin">admin</span>' : '<span class="badge no-access">No access</span>';
+        const badges = [];
+        const va = permissions.va || {};
+        const sales = permissions.sales || {};
+        const tech = permissions.techArea || {};
+        
+        const vaCount = Object.values(va).filter(Boolean).length;
+        const salesCount = Object.values(sales).filter(Boolean).length;
+        const techCount = Object.values(tech).filter(Boolean).length;
+        const total = vaCount + salesCount + techCount;
+        
+        if (total === 0 && role !== 'admin') {
+          return '<span class="badge no-access">No access</span>';
+        }
+        if (vaCount > 0) badges.push(`<span class="badge va">VA (${vaCount})</span>`);
+        if (salesCount > 0) badges.push(`<span class="badge sales">Sales (${salesCount})</span>`);
+        if (techCount > 0) badges.push(`<span class="badge techarea">Tech (${techCount})</span>`);
+        return badges.length > 0 ? badges.join(' ') : (role==='admin' ? '<span class="badge admin">admin</span>' : '<span class="badge no-access">No access</span>');
+      }
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const roleFilter = filterRoleEl.value;
+        const entries = Object.entries(accountsCache);
+        entries.sort((a, b) => (a[1].username || '').localeCompare(b[1].username || ''));
+
+        let visible = 0;
+        tbody.innerHTML = '';
+        for (const [id, account] of entries) {
+          const hay = `${account.username || ''} ${account.email || ''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          if (roleFilter && account.role !== roleFilter) continue;
+          visible++;
+
+          const tr = document.createElement('tr');
+          tr.dataset.id = id;
+          const perms = account.permissions || {};
+          tr.innerHTML = `
+            <td><input type=\"text\" class=\"username\" value=\"${account.username || ''}\" style=\"width: 150px;\" /></td>
+            <td><input type=\"email\" class=\"email\" value=\"${account.email || ''}\" style=\"width: 200px;\" /></td>
+            <td>
+              <select class=\"role\" style=\"padding: 6px;\">\r
+                <option value=\"admin\" ${account.role === 'admin' ? 'selected' : ''}>Admin</option>\r
+                <option value=\"va\" ${account.role === 'va' ? 'selected' : ''}>VA</option>\r
+                <option value=\"sales\" ${account.role === 'sales' ? 'selected' : ''}>Sales</option>\r
+                <option value=\"technician\" ${account.role === 'technician' ? 'selected' : ''}>Technician</option>\r
+                <option value=\"cashier\" ${account.role === 'cashier' ? 'selected' : ''}>Cashier</option>\r
+              </select>\r
+            </td>
+            <td>
+              <select class=\"status\" style=\"padding: 6px;\">
+                <option value=\"active\" ${account.status === 'active' ? 'selected' : ''}>Active</option>
+                <option value=\"inactive\" ${account.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+              </select>
+            </td>
+            <td style=\"font-size: 12px;\">\r
+              ${permissionsBadges(perms, account.role)}\r
+            </td>\r
+            <td class=\"muted\">${fmtDate(account.createdAt)}</td>
+            <td class=\"muted\">${fmtDate(account.lastLogin)}</td>
+            <td>
+              <div class=\"row-actions\">\r
+                <button class=\"edit\" title=\"Edit profile & permissions\">Edit</button>\r
+                <button class=\"save\" title=\"Save changes\">Save</button>\r
+                <button class=\"reset-pw\" title=\"Reset password\" style=\"background:#fff;border:1px solid #555;color:#000;\">Reset PW</button>\r
+                <button class=\"delete\" title=\"Delete account\" style=\"background:#fff;border:1px solid #d33;color:#d33;\">Delete</button>\r
+              </div>\r
+            </td>`;
+          tbody.appendChild(tr);
+        }
+        const total = entries.length;
+        countEl.textContent = `${visible} / ${total} accounts`;
+      }
+
+      // Live subscription
+      onValue(accountsRef, (snap) => {
+        accountsCache = snap.val() || {};
+        render();
+      }, (err) => setStatus(`Realtime subscription error: ${err.message}`, 'error'));
+
+      // Custom builds counter (from pcBreakdown/builds)
+      const breakdownRef = ref(db, 'pcBreakdown/builds');
+      onValue(breakdownRef, (snap) => {
+        try {
+          const obj = snap.val() || {};
+          const entries = Object.values(obj);
+          const custom = entries.filter(b => (b?.buildType||'') === 'custom').length;
+          if (customCountEl) customCountEl.textContent = String(custom);
+        } catch {}
+      }, () => {});
+
+      // ===== Edit Profile Modal helpers =====
+      const editModal = document.getElementById('edit-modal');
+      const mClose = document.getElementById('m-close');
+      const mCancel = document.getElementById('m-cancel');
+      const mSave = document.getElementById('m-save');
+      function showEditModal(id, account){
+        if (!editModal) return;
+        editModal.dataset.id = id || '';
+        // Fill fields
+        const get = (sel)=>document.getElementById(sel);
+        (get('m-username')||{}).value = account.username || '';
+        (get('m-email')||{}).value = account.email || '';
+        (get('m-role')||{}).value = account.role || 'technician';
+        (get('m-status')||{}).value = account.status || 'active';
+        const p = account.permissions || { va:{}, sales:{}, techArea:{} };
+        const s = account.settings || {};
+        // Defaults / settings
+        (get('m-build-kind')||{}).value = (s.buildKind || 'bundle');
+        // VA
+        (get('m-va-inventory')||{}).checked = !!p.va?.inventory;
+        (get('m-va-followup')||{}).checked = !!p.va?.followup;
+        (get('m-va-service-tracker')||{}).checked = !!p.va?.serviceTracker;
+        (get('m-va-service-history')||{}).checked = !!p.va?.serviceHistory;
+        (get('m-va-pc-build')||{}).checked = !!p.va?.pcBuild;
+        (get('m-va-build-history')||{}).checked = !!p.va?.buildHistory;
+        // Sales
+        (get('m-sales-inventory')||{}).checked = !!p.sales?.inventory;
+        (get('m-sales-pc-build')||{}).checked = !!p.sales?.pcBuild;
+        (get('m-sales-build-history')||{}).checked = !!p.sales?.buildHistory;
+        (get('m-sales-bundle-presets')||{}).checked = !!p.sales?.bundlePresets;
+        (get('m-sales-followup')||{}).checked = !!p.sales?.followup;
+        (get('m-sales-cashier')||{}).checked = !!p.sales?.cashier;
+        // Tech
+        (get('m-tech-technical-area')||{}).checked = !!p.techArea?.technicalArea;
+        (get('m-tech-technician-logs')||{}).checked = !!p.techArea?.technicianLogs;
+        (get('m-tech-pc-breakdown')||{}).checked = !!p.techArea?.pcBreakdown;
+        (get('m-tech-pc-breakdown-history')||{}).checked = !!p.techArea?.pcBreakdownHistory;
+        (get('m-tech-service-tracker')||{}).checked = !!p.techArea?.serviceTracker;
+        (get('m-tech-inventory')||{}).checked = !!p.techArea?.inventory;
+        editModal.classList.add('show');
+      }
+      function readModalPermissions(){
+        const g = (id)=>!!document.getElementById(id)?.checked;
+        return {
+          va: {
+            inventory: g('m-va-inventory'),
+            followup: g('m-va-followup'),
+            serviceTracker: g('m-va-service-tracker'),
+            serviceHistory: g('m-va-service-history'),
+            pcBuild: g('m-va-pc-build'),
+            buildHistory: g('m-va-build-history')
+          },
+          sales: {
+            inventory: g('m-sales-inventory'),
+            pcBuild: g('m-sales-pc-build'),
+            buildHistory: g('m-sales-build-history'),
+            bundlePresets: g('m-sales-bundle-presets'),
+            followup: g('m-sales-followup'),
+            cashier: g('m-sales-cashier')
+          },
+          techArea: {
+            technicalArea: g('m-tech-technical-area'),
+            technicianLogs: g('m-tech-technician-logs'),
+            pcBreakdown: g('m-tech-pc-breakdown'),
+            pcBreakdownHistory: g('m-tech-pc-breakdown-history'),
+            serviceTracker: g('m-tech-service-tracker'),
+            inventory: g('m-tech-inventory')
+          }
+        };
+      }
+      function hideEditModal(){ if (editModal) editModal.classList.remove('show'); }
+      if (mClose) mClose.addEventListener('click', hideEditModal);
+      if (mCancel) mCancel.addEventListener('click', hideEditModal);
+      if (editModal) editModal.addEventListener('click', (e)=>{ if (e.target === editModal) hideEditModal(); });
+      if (mSave) mSave.addEventListener('click', async ()=>{
+        try {
+          const id = editModal?.dataset?.id;
+          if (!id) { setStatus('Missing account ID.', 'error'); return; }
+          const username = (document.getElementById('m-username')?.value||'').toString().trim();
+          const email = (document.getElementById('m-email')?.value||'').toString().trim();
+          const role = (document.getElementById('m-role')?.value||'').toString();
+          const status = (document.getElementById('m-status')?.value||'').toString();
+          const buildKind = (document.getElementById('m-build-kind')?.value||'bundle').toString();
+          if (!username || !email) { setStatus('Username and email are required.', 'error'); return; }
+          const permissions = readModalPermissions();
+          await update(ref(db, `admin/accounts/${id}`), { username, email, role, status, permissions, settings: { ...(accountsCache[id]?.settings||{}), buildKind }, updatedAt: Date.now() });
+          hideEditModal();
+          setStatus('Profile updated.', 'success');
+        } catch (err) {
+          setStatus(`Failed to update: ${err.message}`,'error');
+        }
+      });
+
+      // Create
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const username = (data.get('username') || '').toString().trim();
+        const email = (data.get('email') || '').toString().trim();
+        const password = (data.get('password') || '').toString();
+        const password2 = (data.get('password2') || '').toString();
+        const role = (data.get('role') || '').toString();
+        const status = (data.get('status') || '').toString();
+        const buildKind = (data.get('buildKind') || 'bundle').toString();
+        
+        const permissions = {
+          va: {
+            inventory: vaPerms.inventory.checked,
+            followup: vaPerms.followup.checked,
+            serviceTracker: vaPerms.serviceTracker.checked,
+            serviceHistory: vaPerms.serviceHistory.checked,
+            pcBuild: vaPerms.pcBuild.checked,
+            buildHistory: vaPerms.buildHistory.checked
+          },
+          sales: {
+            inventory: salesPerms.inventory.checked,
+            pcBuild: salesPerms.pcBuild.checked,
+            buildHistory: salesPerms.buildHistory.checked,
+            bundlePresets: salesPerms.bundlePresets.checked,
+            followup: salesPerms.followup.checked,
+            cashier: salesPerms.cashier.checked
+          },
+          techArea: {
+            technicalArea: techPerms.technicalArea.checked,
+            technicianLogs: techPerms.technicianLogs.checked,
+            pcBreakdown: techPerms.pcBreakdown.checked,
+            pcBreakdownHistory: techPerms.pcBreakdownHistory.checked,
+            serviceTracker: techPerms.serviceTracker.checked,
+            inventory: techPerms.inventory.checked
+          }
+        };
+
+        if (!username || !email) { setStatus('Username and email are required.', 'error'); return; }
+        if (!password || password.length < 6) { setStatus('Password must be at least 6 characters.', 'error'); return; }
+        if (password !== password2) { setStatus('Passwords do not match.', 'error'); return; }
+
+        try {
+          const salt = generateSalt();
+          const passwordHash = await hashPassword(password, salt);
+          const keyRef = push(accountsRef);
+          await set(keyRef, {
+            username, email, role, status, permissions,
+            settings: { buildKind },
+            passwordSalt: salt,
+            passwordHash,
+            passwordUpdatedAt: Date.now(),
+            createdAt: Date.now(), 
+            updatedAt: Date.now(),
+            lastLogin: null
+          });
+          form.reset();
+          // Reset all permission checkboxes
+          Object.values(vaPerms).forEach(el => el.checked = false);
+          Object.values(salesPerms).forEach(el => el.checked = false);
+          Object.values(techPerms).forEach(el => el.checked = false);
+          setStatus('Account created.', 'success');
+        } catch (err) {
+          setStatus(`Failed to create account: ${err.message}`,'error');
+        }
+      });
+
+      // Update/Delete using event delegation
+      tbody.addEventListener('click', async (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLElement)) return;
+        const tr = target.closest('tr');
+        if (!tr) return;
+        const id = tr.dataset.id;
+        if (!id) return;
+
+        if (target.classList.contains('edit')) {
+          const id = tr.dataset.id;
+          const account = accountsCache[id] || {};
+          showEditModal(id, account);
+          return;
+        }
+
+        if (target.classList.contains('save')) {
+          const usernameEl = tr.querySelector('input.username');
+          const emailEl = tr.querySelector('input.email');
+          const roleEl = tr.querySelector('select.role');
+          const statusEl = tr.querySelector('select.status');
+          
+          const username = (usernameEl?.value || '').toString().trim();
+          const email = (emailEl?.value || '').toString().trim();
+          const role = roleEl?.value || '';
+          const status = statusEl?.value || '';
+
+          if (!username || !email) { setStatus('Username and email are required.', 'error'); return; }
+
+          try {
+            await update(ref(db, `admin/accounts/${id}`), { 
+              username, email, role, status,
+              updatedAt: Date.now() 
+            });
+            setStatus('Account updated.', 'success');
+          } catch (err) {
+            setStatus(`Failed to update: ${err.message}`,'error');
+          }
+        }
+
+        if (target.classList.contains('reset-pw')) {
+          const p1 = prompt('Enter new password (min 6 characters):');
+          if (p1 === null) return;
+          const p2 = prompt('Confirm new password:');
+          if (p2 === null) return;
+          if (!p1 || p1.length < 6) { setStatus('Password must be at least 6 characters.', 'error'); return; }
+          if (p1 !== p2) { setStatus('Passwords do not match.', 'error'); return; }
+          try {
+            const salt = generateSalt();
+            const passwordHash = await hashPassword(p1, salt);
+            await update(ref(db, `admin/accounts/${id}`), { passwordSalt: salt, passwordHash, passwordUpdatedAt: Date.now(), updatedAt: Date.now() });
+            setStatus('Password updated.', 'success');
+          } catch (err) {
+            setStatus(`Failed to update password: ${err.message}`,'error');
+          }
+        }
+
+        if (target.classList.contains('delete')) {
+          if (!confirm('Delete this account? This action cannot be undone.')) return;
+          try {
+            await remove(ref(db, `admin/accounts/${id}`));
+            setStatus('Account deleted.', 'success');
+          } catch (err) {
+            setStatus(`Failed to delete: ${err.message}`,'error');
+          }
+        }
+      });
+
+      // Filter
+      searchEl.addEventListener('input', render);
+      filterRoleEl.addEventListener('change', render);
+
+      // Hint about rules if writes fail
+      window.addEventListener('unhandledrejection', (ev) => {
+        if (String(ev.reason?.code || '').includes('PERMISSION_DENIED')) {
+          setStatus('Permission denied. Check your Realtime Database rules or enable authentication.', 'error');
+        }
+      });
+    </script>
+  </body>
+</html>

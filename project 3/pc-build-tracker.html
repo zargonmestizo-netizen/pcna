@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PC Build Tracker</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body { 
+        margin: 24px 24px 24px 240px; 
+        max-width: 1100px; 
+        background: #000000;
+        color:#0f172a;
+        position: relative;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: 
+          radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%),
+          radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%),
+          radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body::after {
+        content: '';
+        position: fixed;
+        top: -10%;
+        right: 15%;
+        width: 600px;
+        height: 600px;
+        background-image: 
+          radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%),
+          radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%),
+          radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%),
+          radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%);
+        transform: rotate(-15deg);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body > * { position: relative; z-index: 1; }
+      h1 { margin: 0 0 16px; color: #ffffff; text-shadow: 0 4px 12px rgba(255,0,0,0.6), 0 2px 4px rgba(255,0,0,0.4); }
+      nav { margin-bottom: 16px; }
+      nav a { color: #0b5bd3; text-decoration: none; margin-right: 12px; }
+      form, .toolbar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      form input, form select { padding: 10px; width: 100%; box-sizing: border-box; }
+      form > div { display: flex; flex-direction: column; gap: 4px; }
+      form label { font-weight: 600; font-size: 14px; color: #000000; margin-bottom: 4px; background: rgba(255,255,255,0.9); padding: 4px 8px; border-radius: 4px; width: fit-content; }
+      form .form-row-full { grid-column: 1 / -1; }
+      form .form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+      form .employee-wrapper { display: flex; gap: 6px; align-items: stretch; }
+      form .employee-wrapper select { flex: 1; }
+      form .employee-wrapper button { flex-shrink: 0; }
+      button { padding: 10px 14px; cursor: pointer; border:1px solid #e5e7eb; background:#fff; border-radius:8px; transition: background .15s, box-shadow .15s, transform .02s; }
+      button:hover { background:#f3f4f6; }
+      button:active { transform: translateY(1px); }
+      input, select, textarea { border:1px solid #e5e7eb; border-radius:8px; background:#fff; }
+      input:focus, select:focus, textarea:focus { outline: none; border-color:#94b8ff; box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
+      .toolbar, form, .filters { background:#fff; border:2px solid #000; border-radius:10px; padding:12px; }
+      .toolbar { box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      form { box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .filters { box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background: #f6f6f6; }
+      tbody tr:nth-child(even) { background: #fafafa; }
+      .right { text-align: right; }
+      .muted { color: #666; font-size: 12px; }
+      .row-actions { display: flex; gap: 6px; }
+      #status { margin-top: 8px; min-height: 20px; }
+      .error { color: #b00020; }
+      .success { color: #0a7b34; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; margin-top: 16px; }
+      .card { border: 2px solid #000; border-radius: 8px; padding: 12px; background: #fff; box-shadow: 0 4px 12px rgba(255,0,0,0.4); display: flex; flex-direction: column; gap: 8px; }
+      .card h3 { margin: 0; font-size: 18px; }
+      .meta { color: #555; font-size: 13px; }
+      .status-line { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid #eef2f7; border-radius:8px; padding:6px 8px; }
+      .statuses { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; }
+      @media (max-width: 640px){ .statuses { grid-template-columns: 1fr; } }
+      .card:hover { box-shadow: 0 6px 16px rgba(255,0,0,0.6); border-color:#000; }
+      .card .row strong { width:110px; font-size:12px; color:#475569; text-transform: uppercase; letter-spacing:.02em; }
+      .card .row .fill { flex:1; }
+      .row.actions { justify-content:flex-end; border-top:1px dashed #e5e7eb; padding-top:8px; margin-top:4px; }
+      .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f1f1; }
+      .badge.stock-ok { background: #eafbea; border: 1px solid #c0e6c8; }
+      .badge.stock-low { background: #fff7e6; border: 1px solid #ffe1b3; }
+      .badge.stock-none { background: #fff1f0; border: 1px solid #f3c2be; }
+      /* Status color helpers */
+      .badge.state-building { background:#e1f5fe; color:#1565c0; }
+      .badge.state-completed { background:#e8f5e9; color:#1b5e20; }
+      .badge.state-notstarted { background:#eef2f7; color:#334155; }
+      .badge.state-warn { background:#fff7e6; color:#b45309; }
+      .badge.state-paid { background:#e8f5e9; color:#1b5e20; }
+      .badge.state-unpaid { background:#fff1f0; color:#b00020; }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      button.small { padding: 6px 8px; font-size: 12px; }
+      .btn { padding:8px 12px; border:1px solid #e5e7eb; background:#fff; border-radius:6px; cursor:pointer; }
+      .btn.primary { background:#fff; color:#000; border-color:#000; box-shadow: 0 4px 12px rgba(255,0,0,0.4); font-weight: 600; }
+      .btn.primary:hover { background:#f0f0f0; box-shadow: 0 6px 16px rgba(255,0,0,0.6); }
+      .btn.ghost { background:#fff; color:#333; border-color:#555; }
+      .logs { list-style: disc; margin: 4px 0 0 18px; padding: 0; }
+      .logs li { margin: 2px 0; font-size: 13px; }
+      .banner { background: #fff1f0; border: 1px solid #f3c2be; padding: 8px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      @media (max-width: 950px) {
+        form, .toolbar { grid-template-columns: 1fr; }
+      }
+      .filters { display:grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap:8px; align-items:center; margin: 8px 0 12px; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+      .build-code { font-family: 'Courier New', monospace; font-weight: bold; color: #0b5bd3; font-size: 14px; }
+      /* Components UI */
+      .comp-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+      .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f1f1; border: 1px solid #e5e5e5; }
+      .chip.ok { background: #eafbea; border-color: #c0e6c8; }
+      .components-panel { border-top: 1px dashed #ddd; padding-top: 8px; margin-top: 6px; }
+      /* Checklist grid */
+      .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 6px; }
+      .comp-item { border: 1px solid #e6e6e6; background: #f9fafb; border-radius: 8px; padding: 8px; }
+      .comp-item.present { background: #f0fff4; border-color: #b7ebc6; }
+      .comp-item label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+      .comp-item input[type="text"] { width: 100%; margin-top: 6px; padding: 6px; font-size: 12px; }
+      /* Panels */
+      .panel { border: 2px solid #000; border-radius: 8px; padding: 12px; background: #fff; margin-top: 12px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .section-title { font-weight: 700; margin-bottom: 8px; }
+      #tech-summary { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+      .tech-card { border:2px solid #000; background:#ffffff; border-radius:12px; padding:12px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .tech-card .head { display:flex; align-items:center; justify-content: space-between; margin-bottom:6px; }
+      .tech-card .name { font-weight:700; font-size: 15px; color:#0f172a; }
+      .tech-card .avatar { width:32px; height:32px; border-radius:999px; display:grid; place-items:center; font-weight:700; color:#fff; background: var(--clr, #0b5bd3); }
+      .tech-card .metrics { display:flex; gap:8px; margin:8px 0; }
+      .tech-card .metric { flex:1; background:#f8fafc; border:1px solid #eef2f7; border-radius:8px; padding:8px; text-align:center; }
+      .tech-card .metric .num { font-weight:800; font-size:16px; color:#0f172a; }
+      .tech-card .metric .lbl { font-size:12px; color:#64748b; }
+      .tech-card .mini-bar { height:6px; background:#f1f5f9; border-radius:999px; overflow:hidden; }
+      .tech-card .mini-bar > span { display:block; height:100%; background:#0b5bd3; width:0%; transition: width .3s ease; }
+      /* Top tabs */
+      .top-tabs { display:flex; gap:6px; margin: 12px 0; }
+      .top-tabs .tab { padding:8px 12px; border:2px solid #000; background:#fff; border-radius:6px; cursor:pointer; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .top-tabs .tab.active { background:#eaf1ff; border-color:#000; box-shadow: 0 6px 16px rgba(255,0,0,0.6); }
+      #builds-table-body tr:hover { background: #f3f4f6; }
+      #builds-table-body tr.selected { background: #eaf1ff; }
+      a.serial-link { color: #000000; text-decoration: none; cursor: pointer; font-weight: 600; }
+      a.serial-link:hover { text-decoration: underline; color: #333333; }
+      /* Modal */
+      .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; }
+      .modal-overlay.show { display: flex; }
+      .modal-content { background: #fff; border: 2px solid #000; border-radius: 12px; box-shadow: 0 8px 24px rgba(255,0,0,0.6); max-width: 800px; max-height: 90vh; overflow-y: auto; margin: 20px; position: relative; }
+      .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 2px solid #000; background: #f8fafc; }
+      .modal-header h2 { margin: 0; font-size: 20px; }
+      .modal-close { background: #fff; border: 2px solid #000; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 700; }
+      .modal-close:hover { background: #f3f4f6; }
+      .modal-body { padding: 20px; }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">VA Platform</a>
+      <a href="pc-breakdown-history.html">VA Records</a>
+      <a href="bundle-presets.html">Bundle Presets</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin/admin-account.html">Admin Accounts</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Account</h2>
+      <a href="#" id="logout-link" class="logout-btn" style="border-color: rgba(255, 99, 99, 0.4); color: #ff6b6b;">Log out</a>
+    </aside>
+    <script>
+      // Sidebar highlight + permission filter + route guard
+      function getCurrentUser() {
+        try {
+          const cu = JSON.parse(sessionStorage.getItem('currentUser')||'null');
+          if (cu) return cu;
+          const au = JSON.parse(sessionStorage.getItem('adminUser')||'null');
+          if (au) return { username: au.username || 'admin', role: 'admin', permissions: {} };
+          return null;
+        } catch { return null; }
+      }
+      function hasKey(perms, path) { return path.split('.').reduce((acc,k)=> (acc && acc[k]!=null)? acc[k] : undefined, perms) === true; }
+      function isAllowed(href, user) {
+        if (!user) return false;
+        if ((user.role||'') === 'admin') return true;
+        const p = user.permissions || {};
+        const map = {
+          'index.html': ['va.inventory','sales.inventory','techArea.inventory'],
+          'pc-build-tracker.html': ['va.pcBuild','sales.pcBuild'],
+          'follow-up.html': ['va.followup','sales.followup'],
+          'service-tracker.html': ['va.serviceTracker','techArea.serviceTracker'],
+          'service-history.html': ['va.serviceHistory'],
+'build-history.html': ['va.buildHistory','sales.buildHistory'],
+          'pc-breakdown.html': ['techArea.pcBreakdown'],
+          'pc-breakdown-history.html': ['techArea.pcBreakdownHistory'],
+          'bundle-presets.html': ['sales.bundlePresets'],
+          'technical-area.html': ['techArea.technicalArea'],
+          'technician-logs.html': ['techArea.technicianLogs'],
+          'cashier.html': ['sales.cashier']
+        };
+        if (href.startsWith('admin/')) return user.role === 'admin';
+        const file = href.split('/').pop();
+        const keys = map[file] || [];
+        if (keys.length === 0) return true;
+        return keys.some(k => hasKey(p, k));
+      }
+      function filterSidebarAndGuard() {
+        const user = getCurrentUser();
+        if (!user) { window.location.href = 'login.html'; return; }
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+          if (!isAllowed(href, user)) a.style.display = 'none';
+        });
+        const adminHeader = Array.from(document.querySelectorAll('.sidebar h2')).find(h=>/Admin/i.test(h.textContent||''));
+        const hasVisibleAdminLink = Array.from(document.querySelectorAll('.sidebar a[href^="admin/"]')).some(a => a.style.display !== 'none');
+        if (adminHeader && !hasVisibleAdminLink) adminHeader.style.display = 'none';
+        const cur = location.pathname.split('/').pop();
+        if (!isAllowed(cur, user)) {
+          const firstAllowed = Array.from(document.querySelectorAll('.sidebar a')).map(a=>a.getAttribute('href')||'').find(h=>isAllowed(h,user));
+          window.location.href = firstAllowed || 'login.html?reason=no_access';
+        }
+      }
+      document.addEventListener('DOMContentLoaded', filterSidebarAndGuard);
+    </script>
+    <script>
+      // Logout handler for the sidebar link
+      document.addEventListener('DOMContentLoaded', function(){
+        const btn = document.getElementById('logout-link');
+        if (!btn) return;
+        btn.addEventListener('click', function(ev){
+          ev.preventDefault();
+          try {
+            sessionStorage.removeItem('currentUser');
+            localStorage.removeItem('currentUser');
+          } catch (e) {}
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+    <h1>PC Build Tracker</h1>
+
+    <div class="top-tabs">
+      <button class="tab active" data-tab="builds">PC Builds</button>
+      <button class="tab" data-tab="service">Service Tickets</button>
+    </div>
+
+    <div id="section-builds">
+    <form id="build-form">
+      <div>
+        <label for="buildName">PC Build Name</label>
+        <input id="buildName" name="buildName" type="text" required placeholder="e.g. Ryzen 7 Gaming Rig" />
+      </div>
+      <div>
+        <label for="clientName">Client Name</label>
+        <input id="clientName" name="clientName" type="text" placeholder="Customer name" />
+      </div>
+      <div>
+        <label for="phone">Client Phone</label>
+        <input id="phone" name="phone" type="tel" placeholder="e.g. 0412 345 678" />
+      </div>
+      <div>
+        <label for="buildType">Build Type</label>
+        <select id="buildType" name="buildType" required>
+          <option value="low end pc build">low end pc build</option>
+          <option value="mid pc build without AIO">mid pc build without AIO</option>
+          <option value="mid pc build with AIO">mid pc build with AIO</option>
+          <option value="hind end pc build">hind end pc build</option>
+        </select>
+      </div>
+      <div>
+        <label for="buildKind">Build Kind</label>
+        <select id="buildKind" name="buildKind">
+          <option value="bundle" selected>Bundle Build</option>
+          <option value="custom">Custom Build</option>
+        </select>
+      </div>
+      <div>
+        <label for="employee">Employee</label>
+        <div class="employee-wrapper">
+          <select id="employee" name="employee" required>
+            <option value="jp">jp</option>
+            <option value="esel">esel</option>
+            <option value="david">david</option>
+            <option value="charles">charles</option>
+          </select>
+          <button type="button" id="add-employee-btn" class="small btn ghost">Add</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Add build</button>
+      </div>
+    </form>
+
+
+    <div class="filters">
+      <select id="filter-status">
+        <option value="all">All Statuses</option>
+        <option value="not-started">Not Started</option>
+        <option value="building">Building</option>
+        <option value="completed">Completed</option>
+      </select>
+      <select id="filter-tech">
+        <option value="">All Technicians</option>
+      </select>
+      <label class="muted" style="display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="filter-hide-completed" /> Hide completed
+      </label>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Build Summary</div>
+      <div id="build-stats" class="muted">Pending: 0 • In Progress: 0 • Completed: 0</div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Technician Summary</div>
+      <div id="tech-summary"></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Service Overview</div>
+      <div class="muted">Queue: <strong id="svc-queue">0</strong> · In Progress: <strong id="svc-progress">0</strong></div>
+      <div id="svc-tech-list" class="muted" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="toolbar" id="table-toolbar" style="grid-template-columns: 1fr auto; margin-top: 12px;">
+      <input id="search" type="search" placeholder="Search by build name, employee, or serial code" />
+      <span class="muted" id="count">0 builds</span>
+    </div>
+
+    <table class="panel" style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="border: 1px solid #ddd; padding: 8px; text-align: left; background: #f6f6f6;">Serial Code</th>
+          <th style="border: 1px solid #ddd; padding: 8px; text-align: left; background: #f6f6f6;">Client Name</th>
+        </tr>
+      </thead>
+      <tbody id="builds-table-body"></tbody>
+    </table>
+
+    <!-- Modal for build details -->
+    <div id="build-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-title">Build Details</h2>
+          <button class="modal-close" id="close-modal">✕ Close</button>
+        </div>
+        <div class="modal-body" id="build-details"></div>
+      </div>
+    </div>
+
+    <div id="completion-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Build Completed</h2>
+          <button class="modal-close" id="completion-close">✕ Close</button>
+        </div>
+        <div class="modal-body" id="completion-message"></div>
+      </div>
+    </div>
+
+    <div id="status" class="muted"></div>
+    </div>
+
+    <div id="section-service" style="display:none;">
+      <form id="svc-ticket-form">
+        <div>
+          <label for="svc-clientName">Client Name</label>
+          <input id="svc-clientName" name="clientName" type="text" required placeholder="e.g. John Doe" />
+        </div>
+        <div>
+          <label for="svc-phone">Phone</label>
+          <input id="svc-phone" name="phone" type="tel" placeholder="e.g. 0412 345 678" />
+        </div>
+        <div>
+          <label for="svc-device">Device</label>
+          <input id="svc-device" name="device" type="text" required placeholder="e.g. Desktop PC" />
+        </div>
+        <div>
+          <label for="svc-priority">Priority</label>
+          <select id="svc-priority" name="priority">
+            <option>Normal</option>
+            <option>Low</option>
+            <option>High</option>
+            <option>Urgent</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit">Create ticket</button>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label for="svc-issue">Issue Summary</label>
+          <textarea id="svc-issue" name="issue" placeholder="Describe the problem..."></textarea>
+        </div>
+      </form>
+
+      <div class="toolbar" style="grid-template-columns: 1fr auto; margin-top: 12px;">
+        <input id="svc-search" type="search" placeholder="Search by client, device, or ticket code" />
+        <span class="muted" id="svc-count">0 tickets</span>
+      </div>
+
+      <div id="svc-grid" class="grid"></div>
+
+      <div id="svc-status" class="muted"></div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, push, set, onValue, update, remove } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      const form = document.getElementById('build-form');
+      const buildsTableBodyEl = document.getElementById('builds-table-body');
+      // Default Build Kind from account settings (if available)
+      const formBuildKindEl = document.getElementById('buildKind');
+      try {
+        const usr = (window && window.getCurrentUser) ? window.getCurrentUser() : null;
+        const defKind = (usr && usr.settings && usr.settings.buildKind) ? usr.settings.buildKind : 'bundle';
+        if (formBuildKindEl && (defKind==='bundle' || defKind==='custom')) formBuildKindEl.value = defKind;
+      } catch {}
+      const buildDetailsEl = document.getElementById('build-details');
+      const statusEl = document.getElementById('status');
+      const countEl = document.getElementById('count');
+      const searchEl = document.getElementById('search');
+      const techSummaryEl = document.getElementById('tech-summary');
+      const svcQueueEl = document.getElementById('svc-queue');
+      const svcProgressEl = document.getElementById('svc-progress');
+      const svcTechListEl = document.getElementById('svc-tech-list');
+      const buildModal = document.getElementById('build-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const completionModal = document.getElementById('completion-modal');
+        const completionCloseBtn = document.getElementById('completion-close');
+        const completionMsgEl = document.getElementById('completion-message');
+        // Filters & summary
+      const filterStatusEl = document.getElementById('filter-status');
+      const filterTechEl = document.getElementById('filter-tech');
+      const filterHideCompletedEl = document.getElementById('filter-hide-completed');
+      const buildStatsEl = document.getElementById('build-stats');
+      // Tabs & sections
+      const tabs = document.querySelectorAll('.top-tabs .tab');
+      const sectionBuilds = document.getElementById('section-builds');
+      const sectionService = document.getElementById('section-service');
+      tabs.forEach(btn => btn.addEventListener('click', () => {
+        tabs.forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+        const k = btn.dataset.tab;
+        if (k === 'service') { sectionService.style.display=''; sectionBuilds.style.display='none'; }
+        else { sectionService.style.display='none'; sectionBuilds.style.display=''; }
+      }));
+      const formEmployeeSelect = document.getElementById('employee');
+      const addEmployeeBtn = document.getElementById('add-employee-btn');
+      if (addEmployeeBtn && formEmployeeSelect) {
+        addEmployeeBtn.addEventListener('click', () => {
+          const name = prompt('Enter new employee name:');
+          if (name === null) return;
+          const n = name.trim();
+          if (!n) return;
+          if (!EMPLOYEES.includes(n)) EMPLOYEES.push(n);
+          let opt = Array.from(formEmployeeSelect.options).find(o => o.value === n);
+          if (!opt) {
+            opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            formEmployeeSelect.appendChild(opt);
+          }
+          formEmployeeSelect.value = n;
+        });
+      }
+
+      const buildsRef = ref(db, 'pc_builds');
+      const followUpsRef = ref(db, 'follow_ups');
+      let buildsCache = {}; // { id: { ...build } }
+      let followUpsCache = {}; // { id: { ...follow_up } }
+      let openDetailsId = null; // currently shown build id in the details panel
+      let buildsInitialized = false; // avoid popping on initial load
+
+      // Generate a daily serial code in the format: pc-YYYYMMDD-BNN
+      // - Continues counting (B01, B02, ...) within the same day
+      // - Resets back to B01 the next day
+      function formatDateKey(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}${m}${day}`; // e.g., 20251111
+      }
+      function nextDailySerialIndex(prefix = 'pc') {
+        try {
+          const today = formatDateKey();
+          const key = `${prefix}_serial_state`;
+          const raw = localStorage.getItem(key);
+          const state = raw ? JSON.parse(raw) : {};
+          let count = 1;
+          if (state.date === today && Number.isFinite(state.count)) {
+            count = Number(state.count) + 1;
+          }
+          localStorage.setItem(key, JSON.stringify({ date: today, count }));
+          return { today, count };
+        } catch {
+          const today = formatDateKey();
+          return { today, count: 1 };
+        }
+      }
+      function generateBuildCode() {
+        const { today, count } = nextDailySerialIndex('pc');
+        const num = String(count).padStart(2, '0');
+        return `pc-${today}-B${num}`;
+      }
+
+      function fmtDate(ts) {
+        if (!ts) return '-';
+        try { return new Date(ts).toLocaleString(); } catch { return '-'; }
+      }
+      function formatMoney(n) { return '₱ ' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function setStatus(msg, kind = 'muted') {
+        statusEl.className = kind;
+        statusEl.textContent = msg || '';
+      }
+
+      function selectHtml(options, value, cls) {
+        return `<select class=\"${cls}\">` + options.map(o => `<option value=\"${o}\" ${o===value? 'selected':''}>${o}</option>`).join('') + `</select>`;
+      }
+      function badgeClass(kind, val) {
+        const v = (val||'').toString();
+        if (kind === 'build') {
+          if (v === 'Completed') return 'state-completed';
+          if (v === 'Building') return 'state-building';
+          if (v === 'Not Started') return 'state-notstarted';
+          return 'state-pending';
+        }
+        if (kind === 'payment') {
+          if (v === 'Paid') return 'state-paid';
+          if (v === 'Partial') return 'state-warn';
+          return 'state-unpaid';
+        }
+        return '';
+      }
+      function fillTechFilter() {
+        if (!filterTechEl) return;
+        const current = filterTechEl.value;
+        const opts = getAllTechnicians();
+        filterTechEl.innerHTML = '<option value="">All Technicians</option>' + opts.map(n=>`<option value="${n}">${n}</option>`).join('');
+        if (current && opts.includes(current)) filterTechEl.value = current;
+      }
+      // Service helpers
+      function generateTicketCode() {
+        const prefix = 'SRV';
+        const timestamp = Date.now().toString(36).toUpperCase();
+        const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+        return `${prefix}-${timestamp}-${random}`;
+      }
+
+      const EMPLOYEES = ["jp","esel","david","charles"];
+      function employeeOptionsHtml(value) {
+        const values = Array.from(new Set([...EMPLOYEES, (value||'')].filter(Boolean)));
+        return values.map(n => `<option value="${n}" ${n===value?'selected':''}>${n}</option>`).join('');
+      }
+
+      const COMPONENT_FIELDS = [
+        { key: 'cpu', label: 'Processor' },
+        { key: 'gpu', label: 'GPU' },
+        { key: 'motherboard', label: 'Motherboard' },
+        { key: 'ramType', label: 'RAM Type' },
+        { key: 'ram', label: 'RAM' },
+        { key: 'storage', label: 'Storage' },
+        { key: 'psu', label: 'Power Supply' },
+        { key: 'cooler', label: 'Cooler' },
+        { key: 'fans', label: 'Additional Fans' },
+        { key: 'casing', label: 'Casing' },
+      ];
+      const VIEW_ONLY_COMPONENTS = new Set(['psu','cooler','fans','casing']);
+      function esc(s) { return String(s ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+      const REMARKS = ["", "In Stock", "Low Stock", "No Stock"];
+      function normalizeRemarks(raw) {
+        const s = String(raw || '').trim().replace(/^[\\'\"]+|[\\'\"]+$/g, '');
+        const m = {
+          'in stock': 'In Stock', 'in': 'In Stock', 'stock': 'In Stock',
+          'low stock': 'Low Stock', 'low': 'Low Stock',
+          'no stock': 'No Stock', 'none': 'No Stock', 'no': 'No Stock'
+        };
+        return m[s.toLowerCase()] || '';
+      }
+      function stockClass(r) {
+        if (r === 'In Stock') return 'stock-ok';
+        if (r === 'Low Stock') return 'stock-low';
+        if (r === 'No Stock') return 'stock-none';
+        return '';
+      }
+      function stockBadgeHtml(raw) {
+        const r = normalizeRemarks(raw);
+        if (!r) return '';
+        const cls = stockClass(r);
+        return `<span class=\\\"badge ${cls}\\\">${r}</span>`;
+      }
+
+      const SALES = ["Preparing", "Pending", "Completed"];
+      const TECH = ["Not Received", "Received", "In Queue"];
+      const BUILD = ["Not Started", "Building", "Completed"];
+
+      // Technician Summary helpers (shared with Technical Area)
+      const DEFAULT_TECHS = ['mabi','ezrael','zed','gio'];
+      function loadSavedTechs() { try { return JSON.parse(localStorage.getItem('technicians')||'[]'); } catch { return []; } }
+      function seenTechsFromData() { try { return Array.from(new Set(Object.values(buildsCache||{}).map(b => (b.technician||'').toString().trim()).filter(Boolean))); } catch { return []; } }
+      function getAllTechnicians() { return Array.from(new Set([ ...DEFAULT_TECHS, ...loadSavedTechs(), ...seenTechsFromData() ])).sort((a,b)=>a.localeCompare(b)); }
+      // Service ticket counts per technician (from pc_service_tickets)
+      let ticketsCacheSvc = {};
+      function serviceCountsByTech() {
+        const entries = Object.values(ticketsCacheSvc||{});
+        const map = new Map();
+        for (const t of entries) {
+          const tech = (t.technician||'').toString().trim();
+          if (!tech) continue;
+          // count active service tickets (not archived)
+          if ((t.status||'') !== 'Picked Up' && (t.status||'') !== 'Cancelled') {
+            map.set(tech, (map.get(tech)||0)+1);
+          }
+        }
+        return map;
+      }
+      // Service Overview (from tickets)
+      const IN_PROGRESS_STATUSES = new Set(['Diagnosing','Waiting Parts','Repairing','Ready for Pickup']);
+      function renderServiceOverview() {
+        const entries = Object.values(ticketsCacheSvc||{});
+        let queue = 0, progress = 0;
+        const byTech = new Map();
+        for (const t of entries) {
+          const tech = (t.technician||'').toString().trim() || '—';
+          const st = (t.status||'').toString();
+          const isQueue = st === 'New';
+          const isProgress = IN_PROGRESS_STATUSES.has(st);
+          if (isQueue) queue++;
+          if (isProgress) progress++;
+          if (isQueue || isProgress) {
+            const cur = byTech.get(tech) || { queue: 0, progress: 0 };
+            if (isQueue) cur.queue++;
+            if (isProgress) cur.progress++;
+            byTech.set(tech, cur);
+          }
+        }
+        if (svcQueueEl) svcQueueEl.textContent = String(queue);
+        if (svcProgressEl) svcProgressEl.textContent = String(progress);
+        if (svcTechListEl) {
+          const items = Array.from(byTech.entries())
+            .sort((a,b)=>a[0].localeCompare(b[0]))
+            .map(([name, c]) => `${name}: queue ${c.queue}${c.progress ? ", in progress " + c.progress : ''}`);
+          svcTechListEl.textContent = items.length ? items.join(' • ') : 'No devices in queue or in progress.';
+        }
+      }
+      // Pretty technician summary cards
+      function initials(name){ const n = String(name||'').trim(); if (!n) return ''; const parts = n.split(/\s+/); const s = parts.length>1 ? parts[0][0]+parts[1][0] : n[0]; return s.toUpperCase(); }
+      function colorFor(name){ const hues=[220,200,340,260,15,120,180,45]; const sum=[...String(name||'')].reduce((a,c)=>a+c.charCodeAt(0),0); const h=hues[Math.abs(sum)%hues.length]; return `hsl(${h} 70% 45%)`; }
+      function renderTechSummary(entries) {
+        const buildPending = new Map();
+        const buildInProgress = new Map();
+        for (const [, b] of entries) {
+          const tech = (b.technician||'').toString().trim(); if (!tech) continue;
+          const bstat = (b.buildStatus||'Not Started').toString();
+          const pending = bstat !== 'Completed';
+          const inProg = bstat === 'Building';
+          if (pending) buildPending.set(tech, (buildPending.get(tech)||0)+1);
+          if (inProg) buildInProgress.set(tech, (buildInProgress.get(tech)||0)+1);
+        }
+        const svcCounts = serviceCountsByTech();
+        // Aggregate return visits per technician from follow-ups (Service only)
+        const retByTech = new Map(); // tech -> array of timestamps
+        for (const [, fu] of Object.entries(followUpsCache || {})) {
+          if (((fu||{}).kind || '') !== 'Service') continue;
+          const tech = (fu.technicianName || '').toString().trim(); if (!tech) continue;
+          const arr = Object.values(fu.returns || {}).map(r => Number(r.at)).filter(n => Number.isFinite(n));
+          if (!arr.length) continue;
+          const cur = retByTech.get(tech) || [];
+          retByTech.set(tech, cur.concat(arr));
+        }
+        const techs = getAllTechnicians();
+        const html = techs.map(t => {
+          const p = buildPending.get(t)||0;
+          const ip = buildInProgress.get(t)||0;
+          const svc = svcCounts.get(t)||0;
+          const ret = retByTech.get(t) || [];
+          const retCount = ret.length;
+          // last up to 5 dates to keep compact
+          const lastDates = ret.slice().sort((a,b)=>b-a).slice(0,5).map(ts => {
+            try { return new Date(ts).toLocaleDateString(); } catch { return ''; }
+          }).filter(Boolean).join(', ');
+          const total = p || 0;
+          const percent = total ? Math.round((ip/total)*100) : 0;
+          const clr = colorFor(t);
+          const ini = initials(t);
+          return `<div class=\"tech-card\" style=\"--clr:${clr}\">\n            <div class=\"head\">\n              <div style=\"display:flex;align-items:center;gap:8px;\">\n                <div class=\"avatar\">${ini}</div>\n                <div class=\"name\">${esc(t)}</div>\n              </div>\n              <span class=\"badge\">${(p+svc)>0?'Active':'Idle'}</span>\n            </div>\n            <div class=\"metrics\">\n              <div class=\"metric\"><div class=\"num\">${p}</div><div class=\"lbl\">Builds pending</div></div>\n              <div class=\"metric\"><div class=\"num\">${ip}</div><div class=\"lbl\">In progress</div></div>\n              <div class=\"metric\"><div class=\"num\">${svc}</div><div class=\"lbl\">Service queue</div></div>\n            </div>\n            <div class=\"mini-bar\"><span style=\"width:${percent}%\"></span></div>\n            <div class=\"muted\" style=\"margin-top:6px;\">Return customers: <strong>${retCount}</strong>${retCount?` — ${lastDates}`:''}</div>\n          </div>`;
+        }).join('');
+        if (techSummaryEl) techSummaryEl.innerHTML = html || '<div class=\"muted\">No technicians yet.</div>';
+      }
+
+      function nextOf(arr, value) {
+        const i = arr.indexOf(value);
+        return (i >= 0 && i < arr.length - 1) ? arr[i + 1] : value;
+      }
+      function isLast(arr, value) {
+        const i = arr.indexOf(value);
+        return i >= arr.length - 1;
+      }
+
+      function renderBuildDetails(id, build) {
+        openDetailsId = id || null;
+        if (!build) {
+          buildDetailsEl.innerHTML = '<div class="muted" style="padding:12px">Select a build to see details.</div>';
+          return;
+        }
+        // Update modal title
+        if (modalTitle) modalTitle.textContent = `Build Details - ${build.buildCode || 'N/A'}`;
+        // Show modal
+        if (buildModal) buildModal.classList.add('show');
+
+        // Show a read-only specs view only for PC Breakdown records
+        // VA serials should use the full PC Build details UI like regular builds
+        if (build && ((build.buildType||'') === 'PC Breakdown')) {
+          renderBreakdownDetails(id, build);
+          return;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.id = id;
+
+        const logs = Object.entries(build.logs || {}).map(([k, v]) => ({ id: k, ...(v||{}) }))
+          .sort((a,b) => (b.at||0) - (a.at||0)).slice(0,3);
+        const logsHtml = logs.length ? `<ul class="logs">${logs.map(l => `<li><span class="muted">${fmtDate(l.at)} - </span>${(l.message||'').toString()}</li>`).join('')}</ul>` : `<div class="muted">No updates yet.</div>`;
+        const ready = !!build.readyForPickup;
+        const paid = ((build.paymentStatus||'').toString() === 'Paid');
+        let banner = '';
+        const bstat = build.buildStatus || 'Not Started';
+        if (bstat === 'Completed' && !ready) {
+          banner = paid
+            ? `<div class="banner">Finished — notify client? <button class="markReady small">Ready to pick up</button></div>`
+            : `<div class="banner">Finished — awaiting full payment confirmation by Cashier.</div>`;
+        } else if (ready) {
+          banner = `<div class="banner" style="background:#f0fff4;border-color:#b7ebc6;">Marked ready for pickup.</div>`;
+        }
+        const comps = build.components || {};
+        const checklistHtml = `<div class=\"comp-grid\">` + COMPONENT_FIELDS.map(({key,label}) => {
+          const item = comps[key] || {};
+          const checked = (item.present || false) ? 'checked' : '';
+          const val = esc(item.model || '');
+          const remarks = (item.remarks || '').toString();
+          const isRO = VIEW_ONLY_COMPONENTS.has(key);
+          const disabled = isRO ? 'disabled' : ((item.present || false) ? '' : 'disabled');
+          const presentCls = (item.present || false) ? ' present' : '';
+          const remarksOpts = REMARKS.map(r => `<option value=\"${r}\" ${remarks===r?'selected':''}>${r || 'None'}</option>`).join('');
+          const presentAttr = isRO ? 'disabled' : '';
+          const badge = stockBadgeHtml(remarks);
+          return `<div class=\"comp-item${presentCls}\"><label><input type=\"checkbox\" class=\"comp-${key}-present\" ${presentAttr} ${checked}/> ${label}${isRO?' (from Technical Area)':''}</label><input type=\"text\" class=\"comp-${key}\" value=\"${val}\" placeholder=\"Model / details\" ${disabled} /><select class=\"comp-${key}-remarks\" ${disabled} style=\"margin-top:6px;width:100%;\">${remarksOpts}</select>${badge?`<div style=\"margin-top:6px;\">${badge}</div>`:''}</div>`;
+        }).join('') + `</div>`;
+        const sales = build.salesStatus || 'Preparing';
+        const tech = build.technicalStatus || 'Not Received';
+        const pstat = (build.paymentStatus || 'Unpaid').toString();
+        const buildCls = badgeClass('build', bstat);
+        const payCls = badgeClass('payment', pstat);
+        const codeVal = (build.buildCode || '').toString();
+        const serialRow = (codeVal && !codeVal.startsWith('PCB'))
+          ? `<div class=\"row header\"><strong>Serial</strong><span class=\"build-code\">${codeVal}</span><button class=\"copySerial small btn ghost\" data-serial=\"${codeVal}\">Copy</button></div>`
+          : '';
+
+        card.innerHTML = `
+          ${banner}
+          ${serialRow}
+          <div class=\"row\"><strong>Build</strong><input type=\"text\" class=\"buildName fill\" value=\"${build.buildName || ''}\" placeholder=\"Build name\" /></div>
+          <div class="row"><strong>Client</strong><input type="text" class="clientName fill" value="${build.clientName || ''}" placeholder="Customer name" /></div>
+          <div class="row"><strong>Employee</strong><div class="fill" style="display:flex; gap: 6px; align-items: center;"><select class="employee" style="flex:1;">${employeeOptionsHtml(build.employee || '')}</select><button type="button" class="add-employee small">Add</button></div></div>
+          <div class="row"><strong>Build Type</strong><select class="buildType fill">
+            <option value="low end pc build" ${(build.buildType||'low end pc build')==='low end pc build'?'selected':''}>low end pc build</option>
+            <option value="mid pc build without AIO" ${(build.buildType||'low end pc build')==='mid pc build without AIO'?'selected':''}>mid pc build without AIO</option>
+            <option value="mid pc build with AIO" ${(build.buildType||'low end pc build')==='mid pc build with AIO'?'selected':''}>mid pc build with AIO</option>
+            <option value="hind end pc build" ${(build.buildType||'low end pc build')==='hind end pc build'?'selected':''}>hind end pc build</option>
+            </select></div>
+          <div class=\"row\"><strong>Build Kind</strong><select class=\"buildKind fill\"><option value=\"bundle\" ${(build.buildKind||'bundle')==='bundle'?'selected':''}>Bundle Build</option><option value=\"custom\" ${(build.buildKind||'bundle')==='custom'?'selected':''}>Custom Build</option></select></div>
+          <div class=\"row\"><strong>Client Phone</strong><input type=\"tel\" class=\"phone fill\" value=\"${build.phone || ''}\" placeholder=\"e.g. 0412 345 678\" /></div>
+          <div class="statuses">
+            <div class="status-line"><span>Sales</span><span class="badge ${'state-pending'}">${sales}</span></div>
+            <div class="status-line"><span>Technical</span><span class="badge ${'state-pending'}">${tech}</span></div>
+            <div class="status-line"><span>Build</span><span class="badge ${buildCls}">${bstat}</span></div>
+            <div class="status-line"><span>Payment</span><span class="badge ${payCls}">${pstat}</span></div>
+          </div>
+          <div><strong>Components</strong> <button class="toggleComponents small" type="button">Show Components</button><div class="components-panel" style="display:none;">${checklistHtml}</div><div class="muted" style="margin-top:4px;">Tick items present; optionally add model/details and remarks. Click Save to persist.</div></div>
+          <div><strong>Update logs</strong>${logsHtml}
+            <div class="row"><input type="text" class="logInput" placeholder="Add update for client..." style="flex:1;" />
+            <button class="addLog small">Post</button></div>
+          </div>
+          <div class="muted">${fmtDate(build.updatedAt || build.createdAt)}</div>
+          <div class="row actions">
+            <button class="save btn primary">Save</button>
+            <button class="done btn ghost" style="background:#fff;border:1px solid #555;color:#333;" ${((pstat!=='Paid') || (bstat!=='Completed')) ? 'disabled' : ''}>Done</button>
+          </div>`;
+        
+        buildDetailsEl.innerHTML = '';
+        buildDetailsEl.appendChild(card);
+      }
+
+      function renderBreakdownDetails(id, build) {
+        openDetailsId = id || null;
+        // Update modal title
+        if (modalTitle) modalTitle.textContent = `Build Details - ${build.buildCode || 'N/A'}`;
+        // Show modal
+        if (buildModal) buildModal.classList.add('show');
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.id = id;
+        const codeVal = (build.buildCode || '').toString();
+        const serialRow = codeVal ? `<div class=\"row header\"><strong>Serial</strong><span class=\"build-code\">${codeVal}</span><button class=\"copySerial small btn ghost\" data-serial=\"${codeVal}\">Copy</button></div>` : '';
+        const proc = build.processor || {};
+        const mb = build.motherboard || {};
+        const ram = build.ram || {};
+        const gpu = build.gpu || {};
+        const psu = build.psu || {};
+        const additionals = Array.isArray(build.additionals) ? build.additionals : [];
+        const vaNames = Array.isArray(build.vaNames) ? build.vaNames : [];
+        card.innerHTML = `
+          ${serialRow}
+          <div class=\"row\"><strong>Processor</strong><span class=\"fill\">${(proc.name||'-')} — ${formatMoney(proc.cost||0)}</span></div>
+          <div class=\"row\"><strong>Motherboard</strong><span class=\"fill\">${(mb.name||'-')} — ${formatMoney(mb.cost||0)}</span></div>
+          <div class=\"row\"><strong>RAM</strong><span class=\"fill\">${(ram.name||'-')} — ${formatMoney(ram.cost||0)}</span></div>
+          ${gpu.name ? `<div class=\\\"row\\\"><strong>GPU</strong><span class=\\\"fill\\\">${gpu.name} — ${formatMoney(gpu.cost||0)}</span></div>` : ''}
+          <div class=\"row\"><strong>Power Supply</strong><span class=\"fill\">${(psu.name||'-')} — ${formatMoney(psu.cost||0)}</span></div>
+          ${additionals.map(a => ((a?.name && a.name.trim()) || Number(a?.cost) > 0) ? `<div class=\\\"row\\\"><strong>Additional</strong><span class=\\\"fill\\\">${(a.name||'')} — ${formatMoney(a.cost||0)}</span></div>` : '').join('')}
+          ${vaNames.length ? `<div class=\\\"row\\\"><strong>VA</strong><span class=\\\"fill\\\">${vaNames.join(', ')}</span></div>` : ''}
+          <div class=\"row\"><strong>Total</strong><span class=\"fill\" style=\"font-weight:700;\">${formatMoney(build.totalCost||0)}</span></div>
+          <div class=\"muted\">${fmtDate(build.createdAt || build.updatedAt)}</div>
+        `;
+        buildDetailsEl.innerHTML = '';
+        buildDetailsEl.appendChild(card);
+      }
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const entriesAll = Object.entries(buildsCache);
+        entriesAll.sort((a, b) => (a[1].clientName || '').localeCompare(b[1].clientName || ''));
+
+        // summary counts
+        let statPending = 0, statBuilding = 0, statCompleted = 0;
+        for (const [, b] of entriesAll) {
+          const st = (b.buildStatus||'Not Started').toString();
+          if (st === 'Completed') statCompleted++; else statPending++;
+          if (st === 'Building') statBuilding++;
+        }
+        if (buildStatsEl) buildStatsEl.textContent = `Pending: ${statPending} • In Progress: ${statBuilding} • Completed: ${statCompleted}`;
+        fillTechFilter();
+
+        // apply filters
+        const statusFilter = (filterStatusEl?.value || 'all');
+        const techFilter = (filterTechEl?.value || '').toString();
+        const hideCompleted = !!filterHideCompletedEl?.checked;
+
+        let visible = 0;
+        buildsTableBodyEl.innerHTML = '';
+        
+
+        for (const [id, build] of entriesAll) {
+          const hay = `${build.buildName || ''} ${build.clientName || ''} ${build.employee || ''} ${build.buildCode || ''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          
+          const bstat = build.buildStatus || 'Not Started';
+
+          // filter row visibility
+          if (statusFilter === 'not-started' && bstat !== 'Not Started') continue;
+          if (statusFilter === 'building' && bstat !== 'Building') continue;
+          if (statusFilter === 'completed' && bstat !== 'Completed') continue;
+          if (hideCompleted && bstat === 'Completed') continue;
+          if (techFilter && (build.technician||'') !== techFilter) continue;
+          
+          visible++;
+
+          const tr = document.createElement('tr');
+          tr.dataset.id = id;
+          tr.innerHTML = `
+            <td style=\"border: 1px solid #ddd; padding: 8px;\"><a href=\"#\" class=\"serial-link\" data-id=\"${id}\">${build.buildCode || 'N/A'}</a></td>
+            <td style=\"border: 1px solid #ddd; padding: 8px;\">${esc(build.clientName || '')}</td>
+          `;
+          buildsTableBodyEl.appendChild(tr);
+        }
+        
+        // Default state: close modal if it was open
+        openDetailsId = null;
+
+        const total = entriesAll.length;
+        countEl.textContent = `${visible} / ${total} builds`;
+        // Update technician summary
+        renderTechSummary(Object.entries(buildsCache));
+      }
+
+      onValue(buildsRef, (snap) => {
+        const prev = buildsCache || {};
+        const next = snap.val() || {};
+        // Detect newly completed builds (from Technical Area)
+        if (buildsInitialized) {
+          try {
+            for (const [id, cur] of Object.entries(next)) {
+              const before = prev[id];
+              const prevStatus = (before?.buildStatus || '').toString();
+              const curStatus = (cur?.buildStatus || '').toString();
+              if (before && prevStatus !== 'Completed' && curStatus === 'Completed') {
+                const techName = (cur?.technician || cur?.employee || 'Technician');
+                if (completionMsgEl) {
+                  const code = (cur?.buildCode || '').toString();
+                  const codeHtml = code ? ` — <span class=\"build-code\">${esc(code)}</span>` : '';
+                  completionMsgEl.innerHTML = `One PC build is finished by <strong>${esc(techName)}</strong>${codeHtml}`;
+                }
+                if (completionModal) completionModal.classList.add('show');
+              }
+            }
+          } catch { /* no-op */ }
+        }
+        buildsCache = next;
+        buildsInitialized = true;
+        render();
+      }, (err) => setStatus(`Realtime subscription error: ${err.message}`, 'error'));
+
+      // Subscribe to follow-ups for return customer stats
+      onValue(followUpsRef, (snap) => {
+        followUpsCache = snap.val() || {};
+        renderTechSummary(Object.entries(buildsCache));
+      }, () => {});
+
+      // Subscribe to service tickets to reflect service counts by technician
+      const ticketsRefSvc = ref(db, 'pc_service_tickets');
+      onValue(ticketsRefSvc, (snap) => { ticketsCacheSvc = snap.val() || {}; renderTechSummary(Object.entries(buildsCache)); renderServiceOverview(); renderSvc(); }, (err) => setStatus(`Realtime subscription error (service): ${err.message}`, 'error'));
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const buildName = (data.get('buildName') || '').toString().trim();
+        const clientName = (data.get('clientName') || '').toString().trim();
+        const employee = (data.get('employee') || '').toString().trim();
+        const buildType = (data.get('buildType') || 'low end pc build').toString().trim();
+        const buildKind = (data.get('buildKind') || 'bundle').toString().trim();
+        const phone = (data.get('phone') || '').toString().trim();
+        const salesStatus = 'Preparing';
+        const technicalStatus = 'Not Received';
+        const buildStatus = 'Not Started';
+        const buildCode = generateBuildCode();
+        if (!buildName || !employee) { setStatus('Build name and employee are required.', 'error'); return; }
+
+        try {
+          const keyRef = push(buildsRef);
+          const emptyComponents = Object.fromEntries(COMPONENT_FIELDS.map(f => [f.key, { model: '', present: false, remarks: '' }]));
+          await set(keyRef, {
+            buildName, clientName, employee, buildType, buildKind, phone, buildCode, salesStatus, technicalStatus, buildStatus,
+            components: emptyComponents,
+            createdAt: Date.now(), updatedAt: Date.now()
+          });
+          form.reset();
+          setStatus('Build added.', 'success');
+        } catch (err) {
+          setStatus(`Failed to add build: ${err.message}`,'error');
+        }
+      });
+
+      buildsTableBodyEl.addEventListener('click', (e) => {
+        const link = e.target.closest('a.serial-link');
+        if (!link) return;
+        e.preventDefault();
+        const id = link.getAttribute('data-id');
+        if (!id) return;
+        renderBuildDetails(id, buildsCache[id]);
+      });
+
+      buildDetailsEl.addEventListener('click', async (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLElement)) return;
+        const card = target.closest('.card');
+        if (!card) return;
+        const id = card.dataset.id;
+        if (!id) return;
+
+        if (target.classList.contains('copySerial')) {
+          const serial = (target.getAttribute('data-serial')||'').toString().trim();
+          if (!serial) { setStatus('No serial code to copy.', 'error'); return; }
+          try {
+            await navigator.clipboard.writeText(serial);
+            const prev = target.textContent; target.textContent = 'Copied';
+            setTimeout(() => { target.textContent = prev || 'Copy'; }, 1200);
+            setStatus('Serial code copied.', 'success');
+          } catch (err) {
+            setStatus('Failed to copy serial code.', 'error');
+          }
+          return;
+        }
+
+        if (target.classList.contains('toggleComponents')) {
+          const panel = card.querySelector('.components-panel');
+          if (panel) { const show = panel.style.display === 'none'; panel.style.display = show ? '' : 'none'; target.textContent = show ? 'Hide Components' : 'Show Components'; }
+          return;
+        }
+
+        if (target.classList.contains('markReady')) {
+          try {
+            await update(ref(db, `pc_builds/${id}`), { readyForPickup: true, readyAt: Date.now(), updatedAt: Date.now() });
+            const keyRef = push(ref(db, `pc_builds/${id}/logs`));
+            await set(keyRef, { message: 'Marked ready for pickup.', at: Date.now() });
+            setStatus('Client notified: ready for pickup.', 'success');
+          } catch (err) {
+            setStatus(`Failed to mark ready: ${err.message}`,'error');
+          }
+          return;
+        }
+
+
+        if (target.classList.contains('addLog')) {
+          const input = card.querySelector('input.logInput');
+          const message = (input?.value || '').toString().trim();
+          if (!message) { setStatus('Please enter an update message.', 'error'); return; }
+          try {
+            const logsRef = ref(db, `pc_builds/${id}/logs`);
+            const keyRef = push(logsRef);
+            await set(keyRef, { message, at: Date.now() });
+            input.value = '';
+            setStatus('Update posted.', 'success');
+          } catch (err) {
+            setStatus(`Failed to post update: ${err.message}`,'error');
+          }
+          return;
+        }
+        if (target.classList.contains('add-employee')) {
+          const cardEl = target.closest('.card');
+          const sel = cardEl?.querySelector('select.employee');
+          const name = prompt('Enter new employee name:');
+          if (name === null) return;
+          const n = name.trim();
+          if (!n) return;
+          if (!EMPLOYEES.includes(n)) EMPLOYEES.push(n);
+          if (sel) {
+            let opt = Array.from(sel.options).find(o => o.value === n);
+            if (!opt) {
+              opt = document.createElement('option');
+              opt.value = n;
+              opt.textContent = n;
+              sel.appendChild(opt);
+            }
+            sel.value = n;
+          }
+          return;
+        }
+
+        if (target.classList.contains('save')) {
+          const nameEl = card.querySelector('input.buildName');
+          const clientEl = card.querySelector('input.clientName');
+          const empEl = card.querySelector('.employee');
+          const buildTypeEl = card.querySelector('select.buildType');
+          const buildKindEl = card.querySelector('select.buildKind');
+          const phoneEl = card.querySelector('input.phone');
+          const buildName = (nameEl?.value || '').toString().trim();
+          const clientName = (clientEl?.value || '').toString().trim();
+          const employee = (empEl?.value || '').toString().trim();
+          const buildType = (buildTypeEl?.value || 'low end pc build').toString().trim();
+          const buildKind = (buildKindEl?.value || 'bundle').toString().trim();
+          const phone = (phoneEl?.value || '').toString().trim();
+          if (!buildName || !employee) { setStatus('Build name and employee are required.', 'error'); return; }
+          try {
+            const prevComps = ((buildsCache[id] || {}).components) || {};
+            const components = {};
+            COMPONENT_FIELDS.forEach(({key}) => {
+              if (VIEW_ONLY_COMPONENTS.has(key)) {
+                components[key] = prevComps[key] || { model: '', present: false, remarks: '' };
+              } else {
+                const modelEl = card.querySelector(`input.comp-${key}`);
+                const presentEl = card.querySelector(`input.comp-${key}-present`);
+                const remarksEl = card.querySelector(`select.comp-${key}-remarks`);
+                const rraw = (remarksEl?.value || '').toString();
+                components[key] = { model: (modelEl?.value || '').toString().trim(), present: !!presentEl?.checked, remarks: normalizeRemarks(rraw) };
+              }
+            });
+            await update(ref(db, `pc_builds/${id}`), { buildName, clientName, employee, buildType, buildKind, phone, components, updatedAt: Date.now() });
+            setStatus('Build updated.', 'success');
+          } catch (err) {
+            setStatus(`Failed to update: ${err.message}`,'error');
+          }
+        }
+
+        if (target.classList.contains('done')) {
+          const build = buildsCache[id] || {};
+          if ((build.buildStatus || '') !== 'Completed') { setStatus('Please mark the build as Completed first.', 'error'); return; }
+          if ((build.paymentStatus || '') !== 'Paid') { setStatus('Cannot complete: payment is not fully paid. Ask Cashier to mark as Full Paid.', 'error'); return; }
+          if (!confirm('Mark this build as Done and archive to history?')) return;
+          try {
+            const rec = {
+              buildName: (build.buildName || '').toString(),
+              clientName: (build.clientName || '').toString(),
+              buildCode: (build.buildCode || '').toString(),
+              buildType: (build.buildType || '').toString(),
+              employee: (build.employee || '').toString(),
+              buildKind: (build.buildKind || '').toString(),
+              phone: (build.phone || '').toString(),
+              technician: (build.technician || '').toString(),
+              builtBy: (build.technician || build.employee || '').toString(),
+              startedAt: build.createdAt || null,
+              buildingStartedAt: build.buildingStartedAt || null,
+              finalizingStartedAt: build.finalizingStartedAt || null,
+              packagingStartedAt: build.packagingStartedAt || null,
+              completedAt: build.completedAt || Date.now(),
+              buildDurationMs: build.buildDurationMs || ((build.completedAt && build.buildingStartedAt) ? (Number(build.completedAt) - Number(build.buildingStartedAt)) : null),
+              finalizingDurationMs: build.finalizingDurationMs || ((build.completedAt && build.finalizingStartedAt) ? (Number(build.completedAt) - Number(build.finalizingStartedAt)) : null),
+              packagingDurationMs: build.packagingDurationMs || ((build.completedAt && build.packagingStartedAt) ? (Number(build.completedAt) - Number(build.packagingStartedAt)) : null),
+              readyAt: build.readyAt || null,
+              pickupAt: build.readyAt || null,
+              // persist components into history so they can be shown there
+              components: build.components || {},
+              logs: build.logs || {}
+            };
+            const histRef = ref(db, 'pc_builds_history');
+            const keyRef = push(histRef);
+            await set(keyRef, rec);
+            // Also create a follow-up record (minimal fields)
+            const fuKey = push(followUpsRef);
+            await set(fuKey, {
+              kind: 'PC Build',
+              clientName: rec.clientName || '',
+              buildName: rec.buildName || '',
+              issue: '',
+              result: '',
+              replacementItem: '',
+              replacementSerial: '',
+              replacementCost: 0,
+              note: '',
+              phone: rec.phone || '',
+              buildCode: rec.buildCode || '',
+              technicianName: rec.technician || '',
+              source: 'pc_builds_history',
+              sourceId: keyRef.key,
+              createdAt: Date.now(),
+              lastFollowUpAt: null,
+              done: false
+            });
+            await remove(ref(db, `pc_builds/${id}`));
+            // Close modal automatically
+            if (buildModal) buildModal.classList.remove('show');
+            setStatus('Archived to history.', 'success');
+          } catch (err) {
+            setStatus(`Failed to archive: ${err.message}`,'error');
+          }
+        }
+      });
+
+      // Enable/disable model inputs when ticking component presence; add visual state
+      buildDetailsEl.addEventListener('change', (e) => {
+        const t = e.target;
+        if (!(t instanceof HTMLElement)) return;
+        // checkbox toggle present state
+        if (t instanceof HTMLInputElement && t.type === 'checkbox') {
+          const m = /comp-(.+?)-present/.exec(t.className || '');
+          if (!m) return;
+          const key = m[1];
+          const card = t.closest('.card');
+          if (!card) return;
+          const modelEl = card.querySelector(`input.comp-${key}`);
+          if (modelEl) modelEl.disabled = !t.checked;
+          const remarksEl = card.querySelector(`select.comp-${key}-remarks`);
+          if (remarksEl) remarksEl.disabled = !t.checked;
+          const itemEl = t.closest('.comp-item');
+          if (itemEl) itemEl.classList.toggle('present', !!t.checked);
+          return;
+        }
+        // remarks select -> update badge visually
+        if (t instanceof HTMLSelectElement) {
+          const m = /comp-(.+?)-remarks/.exec(t.className || '');
+          if (!m) return;
+          const key = m[1];
+          const card = t.closest('.card'); if (!card) return;
+          const container = card.querySelector(`.comp-item .comp-${key}-remarks`)?.closest('.comp-item');
+          if (container) {
+            // remove any existing badge div after select and append updated
+            const nextDiv = t.nextElementSibling;
+            const badgeHtml = stockBadgeHtml(t.value);
+            if (nextDiv && nextDiv.tagName === 'DIV' && nextDiv.innerHTML.includes('badge')) {
+              nextDiv.innerHTML = badgeHtml;
+            } else if (badgeHtml) {
+              const d = document.createElement('div'); d.style.marginTop = '6px'; d.innerHTML = badgeHtml; t.insertAdjacentElement('afterend', d);
+            }
+          }
+        }
+      });
+
+      searchEl.addEventListener('input', render);
+      if (filterStatusEl) filterStatusEl.addEventListener('change', render);
+      if (filterTechEl) filterTechEl.addEventListener('change', render);
+      if (filterHideCompletedEl) filterHideCompletedEl.addEventListener('change', render);
+
+      // Modal close handlers
+      if (closeModalBtn) closeModalBtn.addEventListener('click', () => {
+        if (buildModal) buildModal.classList.remove('show');
+      });
+      if (buildModal) {
+        buildModal.addEventListener('click', (e) => {
+          if (e.target === buildModal) buildModal.classList.remove('show');
+        });
+      }
+      if (completionCloseBtn) completionCloseBtn.addEventListener('click', () => { if (completionModal) completionModal.classList.remove('show'); });
+      if (completionModal) {
+        completionModal.addEventListener('click', (e) => {
+          if (e.target === completionModal) completionModal.classList.remove('show');
+        });
+      }
+
+      // ========= Service Tracker (embedded) =========
+      const svcForm = document.getElementById('svc-ticket-form');
+      const svcGridEl = document.getElementById('svc-grid');
+      const svcStatusEl = document.getElementById('svc-status');
+      const svcCountEl = document.getElementById('svc-count');
+      const svcSearchEl = document.getElementById('svc-search');
+
+      const SVC_STATUS = ['New','Diagnosing','Waiting Parts','Repairing','Ready for Pickup','Picked Up','Cancelled'];
+
+      function setSvcStatus(msg, kind='muted') { svcStatusEl.className = kind; svcStatusEl.textContent = msg || ''; }
+
+      function renderSvc() {
+        const q = (svcSearchEl?.value || '').trim().toLowerCase();
+        const entries = Object.entries(ticketsCacheSvc || {});
+        // newest first by updatedAt
+        entries.sort((a,b)=> (b[1].updatedAt||0)-(a[1].updatedAt||0));
+        svcGridEl.innerHTML = '';
+        let visible = 0;
+        for (const [id, t] of entries) {
+          const hay = `${t.clientName||''} ${t.device||''} ${t.ticketCode||''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          visible++;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.dataset.id = id;
+          const logs = Object.entries(t.logs || {}).map(([k,v]) => ({ id:k, ...(v||{}) }))
+            .sort((a,b) => (b.at||0)-(a.at||0)).slice(0,3);
+          const logsHtml = logs.length ? `<ul class="logs">${logs.map(l => `<li><span class=\"muted\">${fmtDate(l.at)} - </span>${(l.message||'').toString()}</li>`).join('')}</ul>` : `<div class=\"muted\">No updates yet.</div>`;
+          const ready = !!t.readyForPickup;
+          const banner = (t.status === 'Ready for Pickup' && !ready) ? `<div class=\"banner\">Ready — notify client? <button class=\"markReady\">Mark Notified</button></div>` : (ready ? `<div class=\"banner\" style=\"background:#f0fff4;border-color:#b7ebc6;\">Client notified.</div>` : '');
+          card.innerHTML = `
+            ${banner}
+            <div class=\"row\"><strong>Ticket</strong><span class=\"build-code\">${t.ticketCode || 'N/A'}</span></div>
+            <div class=\"row\"><strong>Client</strong><input type=\"text\" class=\"clientName\" value=\"${t.clientName||''}\" style=\"width:60%;\" /></div>
+            <div class=\"row\"><strong>Phone</strong><input type=\"tel\" class=\"phone\" value=\"${t.phone||''}\" style=\"width:60%;\" /></div>
+            <div class=\"row\"><strong>Device</strong><input type=\"text\" class=\"device\" value=\"${t.device||''}\" style=\"width:60%;\" /></div>
+            <div class=\"row\"><strong>Priority</strong>${selectHtml(['Low','Normal','High','Urgent'], (t.priority||'Normal'), 'priority')}</div>
+            <div><strong>Issue</strong><textarea class=\"issue\" style=\"width:100%;\">${(t.issue||'').toString()}</textarea></div>
+            <div class=\"row\"><strong>Status</strong>${selectHtml(SVC_STATUS, (t.status||'New'), 'status')}</div>
+            <div class=\"row\"><strong>Technician</strong><select class=\"technicianSelect\" style=\"width:60%;\"></select></div>
+            <div><strong>Updates</strong>${logsHtml}
+              <div class=\"row\"><input type=\"text\" class=\"logInput\" placeholder=\"Add update for client...\" style=\"flex:1;\" /><button class=\"addLog\">Post</button></div>
+            </div>
+            <div class=\"muted\">${fmtDate(t.updatedAt || t.createdAt)}</div>
+            <div class=\"row\"> <button class=\"svc-save\">Save</button> <button class=\"pickedUp\" style=\"background:#fff;border:1px solid #555;color:#333;\">Picked Up</button> </div>`;
+          svcGridEl.appendChild(card);
+          const techSel = card.querySelector('select.technicianSelect');
+          if (techSel) {
+            // use service techs list from service-tracker rules: defaults + seen + saved
+            const defaults = ['mabi','ezrael','zed','gio'];
+            const saved = (()=>{ try { return JSON.parse(localStorage.getItem('service_technicians')||'[]'); } catch { return []; } })();
+            const seen = Array.from(new Set(Object.values(ticketsCacheSvc||{}).map(r => (r.technician||'').toString().trim()).filter(Boolean)));
+            const opts = Array.from(new Set([...defaults, ...saved, ...seen])).sort((a,b)=>a.localeCompare(b));
+            techSel.innerHTML = '<option value="">-- Select technician --</option>' + opts.map(n=>`<option value="${n}" ${n===(t.technician||'')?'selected':''}>${n}</option>`).join('');
+          }
+        }
+        if (svcCountEl) svcCountEl.textContent = `${visible} / ${entries.length} tickets`;
+      }
+
+      onValue(ticketsRefSvc, () => { /* renderSvc already wired in subscription above */ }, ()=>{});
+      if (svcSearchEl) svcSearchEl.addEventListener('input', renderSvc);
+
+      if (svcForm) {
+        svcForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const data = new FormData(svcForm);
+          const clientName = (data.get('clientName')||'').toString().trim();
+          const phone = (data.get('phone')||'').toString().trim();
+          const device = (data.get('device')||'').toString().trim();
+          const priority = (data.get('priority')||'Normal').toString();
+          const issue = (data.get('issue')||'').toString().trim();
+          if (!clientName || !device) { setSvcStatus('Client and device are required.', 'error'); return; }
+          const ticketCode = generateTicketCode();
+          try {
+            const keyRef = push(ticketsRefSvc);
+            const payload = { ticketCode, clientName, phone, device, priority, issue, technician:'', status:'New', createdAt: Date.now(), updatedAt: Date.now() };
+            await set(keyRef, payload);
+            svcForm.reset();
+            setSvcStatus('Ticket created.', 'success');
+            ticketsCacheSvc = { ...(ticketsCacheSvc||{}), [keyRef.key]: payload };
+            renderSvc(); renderServiceOverview();
+          } catch (err) { setSvcStatus(`Failed to create: ${err.message}`,'error'); }
+        });
+      }
+
+      if (svcGridEl) {
+        svcGridEl.addEventListener('click', async (e) => {
+          const t = e.target; if (!(t instanceof HTMLElement)) return;
+          const card = t.closest('.card'); if (!card) return; const id = card.dataset.id; if (!id) return;
+          if (t.classList.contains('markReady')) {
+            try {
+              await update(ref(db, `pc_service_tickets/${id}`), { readyForPickup: true, readyAt: Date.now(), updatedAt: Date.now() });
+              const keyRef = push(ref(db, `pc_service_tickets/${id}/logs`));
+              await set(keyRef, { message: 'Client notified: ready for pickup.', at: Date.now() });
+              setSvcStatus('Client notified.', 'success');
+            } catch (err) { setSvcStatus(`Failed to mark ready: ${err.message}`, 'error'); }
+            return;
+          }
+          if (t.classList.contains('addLog')) {
+            const input = card.querySelector('input.logInput');
+            const message = (input?.value || '').toString().trim();
+            if (!message) { setSvcStatus('Please enter an update message.', 'error'); return; }
+            try {
+              const logsRef = ref(db, `pc_service_tickets/${id}/logs`);
+              const keyRef = push(logsRef);
+              await set(keyRef, { message, at: Date.now() });
+              input.value = '';
+              setSvcStatus('Update posted.', 'success');
+            } catch (err) { setSvcStatus(`Failed to post update: ${err.message}`, 'error'); }
+            return;
+          }
+          if (t.classList.contains('svc-save')) {
+            const clientEl = card.querySelector('input.clientName');
+            const phoneEl = card.querySelector('input.phone');
+            const deviceEl = card.querySelector('input.device');
+            const issueEl = card.querySelector('textarea.issue');
+            const prEl = card.querySelector('select.priority');
+            const stEl = card.querySelector('select.status');
+            const techSel = card.querySelector('select.technicianSelect');
+            const clientName = (clientEl?.value||'').toString().trim();
+            const phone = (phoneEl?.value||'').toString().trim();
+            const device = (deviceEl?.value||'').toString().trim();
+            const issue = (issueEl?.value||'').toString();
+            const priority = (prEl?.value||'Normal').toString();
+            const status = (stEl?.value||'New').toString();
+            const technician = (techSel?.value||'').toString().trim();
+            if (!clientName || !device) { setSvcStatus('Client and device are required.', 'error'); return; }
+            try {
+              await update(ref(db, `pc_service_tickets/${id}`), { clientName, phone, device, issue, priority, status, technician, updatedAt: Date.now(), ...(status==='Ready for Pickup'?{readyAt: Date.now()}:{}), ...(status==='Picked Up'?{pickupAt: Date.now()}:{} ) });
+              // Update local cache for instant overview update
+              ticketsCacheSvc[id] = { ...(ticketsCacheSvc[id]||{}), clientName, phone, device, issue, priority, status, technician };
+              renderServiceOverview();
+              setSvcStatus('Ticket updated.', 'success');
+            } catch (err) { setSvcStatus(`Failed to update: ${err.message}`, 'error'); }
+            return;
+          }
+          if (t.classList.contains('pickedUp')) {
+            const rec = ticketsCacheSvc[id] || {};
+            if ((rec.status||'') !== 'Picked Up') { setSvcStatus('Set status to Picked Up before archiving.', 'error'); return; }
+            if (!confirm('Archive this ticket to history?')) return;
+            try {
+              const histRef = ref(db, 'pc_service_history');
+              const keyRef = push(histRef);
+              const payload = {
+                ticketCode: (rec.ticketCode||'').toString(),
+                clientName: (rec.clientName||'').toString(),
+                phone: (rec.phone||'').toString(),
+                device: (rec.device||'').toString(),
+                serial: (rec.serial||'').toString(),
+                issue: (rec.issue||'').toString(),
+                priority: (rec.priority||'Normal').toString(),
+                technician: (rec.technician||'').toString(),
+                status: 'Picked Up',
+                createdAt: rec.createdAt || null,
+                updatedAt: rec.updatedAt || null,
+                readyAt: rec.readyAt || null,
+                pickupAt: rec.pickupAt || Date.now(),
+                logs: rec.logs || {}
+              };
+              await set(keyRef, payload);
+              const fuKey = push(ref(db, 'follow_ups'));
+              await set(fuKey, { kind:'Service', clientName: payload.clientName||'', buildName: payload.device||'', issue: payload.issue||'', result:'', replacementItem:'', replacementSerial:'', replacementCost:0, note:'', phone: payload.phone||'', ticketCode: payload.ticketCode||'', technicianName: payload.technician||'', source:'pc_service_history', sourceId: keyRef.key, createdAt: Date.now(), lastFollowUpAt: null, done:false });
+              await remove(ref(db, `pc_service_tickets/${id}`));
+              setSvcStatus('Archived to service history.', 'success');
+            } catch (err) { setSvcStatus(`Failed to archive: ${err.message}`, 'error'); }
+          }
+        });
+      }
+
+      window.addEventListener('unhandledrejection', (ev) => {
+        if (String(ev.reason?.code || '').includes('PERMISSION_DENIED')) {
+          setStatus('Permission denied. Check your Realtime Database rules or enable authentication.', 'error');
+        }
+      });
+    </script>
+  </body>
+</html>

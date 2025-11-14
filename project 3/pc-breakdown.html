@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VA Platform</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        margin: 24px 24px 24px 240px;
+        max-width: 1100px;
+        background: #000000;
+        color:#0f172a;
+        position: relative;
+      }
+      body::before { content: ''; position: fixed; top:0;left:0;right:0;bottom:0; background-image: radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%), radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%), radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%); pointer-events:none; z-index:0; }
+      body::after { content: ''; position: fixed; top:-10%; right:15%; width:600px; height:600px; background-image: radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%), radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%), radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%), radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%); transform: rotate(-15deg); pointer-events:none; z-index:0; }
+      body > * { position: relative; z-index: 1; }
+      h1 { margin: 0 0 16px; color: #ffffff; text-shadow: 0 4px 12px rgba(255,0,0,0.6), 0 2px 4px rgba(255,0,0,0.4); }
+      label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: #333; }
+      input, select { padding: 12px; width: 100%; box-sizing: border-box; border:1px solid #e5e7eb; border-radius:8px; font-size: 14px; background:#fff; }
+      input:focus, select:focus { outline: none; border-color:#94b8ff; box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
+      button { padding: 12px 16px; cursor: pointer; border:1px solid #e5e7eb; background:#fff; border-radius:8px; transition: background .15s, box-shadow .15s, transform .02s; }
+      button:hover { background:#f3f4f6; }
+      button:active { transform: translateY(1px); }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+      .form-group { background: #fff; padding: 20px; border-radius: 10px; border: 2px solid #000; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .form-group.full { grid-column: 1 / -1; }
+      .form-group label { margin-bottom: 10px; }
+      .total-section { background: #fff; padding: 16px; border-radius: 10px; margin-top: 24px; border:2px solid #000; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .total-section h2 { margin: 0 0 8px; font-size: 20px; }
+      .total-amount { font-size: 32px; font-weight: bold; color: #0b5bd3; }
+      .breakdown-list { list-style: none; padding: 0; margin: 16px 0; }
+      .breakdown-list li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; }
+      .breakdown-list li:last-child { border-bottom: none; }
+      .optional-label { color: #666; font-size: 12px; font-weight: normal; }
+      /* Sidebar */
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+      /* Additional rows */
+      .additional-rows { display: flex; flex-direction: column; gap: 12px; }
+      .additional-row { display: grid; grid-template-columns: 1fr 180px 40px; gap: 12px; align-items: center; }
+      /* VA rows */
+      .va-rows { display: flex; flex-direction: column; gap: 12px; }
+      .va-row { display: grid; grid-template-columns: 1fr 40px; gap: 12px; align-items: center; }
+      .va-row select { width: 100%; padding: 10px; border-radius: 8px; border:1px solid #e5e7eb; }
+      .va-row select:focus { outline:none; border-color:#94b8ff; box-shadow:0 0 0 3px rgba(59,130,246,.25); }
+      .icon-btn { border: 1px solid #ddd; background: white; border-radius: 6px; padding: 10px; cursor: pointer; }
+      .icon-btn.remove { color: #b00020; border-color: #f0c2c2; }
+      .icon-btn.add { background: #0b5bd3; color: white; border-color: #0b5bd3; }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">VA Platform</a>
+      <a href="pc-breakdown-history.html">VA Records</a>
+      <a href="bundle-presets.html">Bundle Presets</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin/admin-account.html">Admin Accounts</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Account</h2>
+      <a href="#" id="logout-link" class="logout-btn" style="border-color: rgba(255, 99, 99, 0.4); color: #ff6b6b;">Log out</a>
+    </aside>
+    <script>
+      // Sidebar highlight + permission filter + route guard
+      function getCurrentUser() {
+        try {
+          const cu = JSON.parse(sessionStorage.getItem('currentUser')||'null');
+          if (cu) return cu;
+          const au = JSON.parse(sessionStorage.getItem('adminUser')||'null');
+          if (au) return { username: au.username || 'admin', role: 'admin', permissions: {} };
+          return null;
+        } catch { return null; }
+      }
+      function hasKey(perms, path) { return path.split('.').reduce((acc,k)=> (acc && acc[k]!=null)? acc[k] : undefined, perms) === true; }
+      function isAllowed(href, user) {
+        if (!user) return false;
+        if ((user.role||'') === 'admin') return true;
+        const p = user.permissions || {};
+        const map = {
+          'index.html': ['va.inventory','sales.inventory','techArea.inventory'],
+          'pc-build-tracker.html': ['va.pcBuild','sales.pcBuild'],
+          'follow-up.html': ['va.followup','sales.followup'],
+          'service-tracker.html': ['va.serviceTracker','techArea.serviceTracker'],
+          'service-history.html': ['va.serviceHistory'],
+          'build-history.html': ['va.buildHistory','sales.buildHistory'],
+          'pc-breakdown.html': ['techArea.pcBreakdown'],
+          'pc-breakdown-history.html': ['techArea.pcBreakdownHistory'],
+          'bundle-presets.html': ['sales.bundlePresets'],
+          'technical-area.html': ['techArea.technicalArea'],
+          'technician-logs.html': ['techArea.technicianLogs'],
+          'cashier.html': ['sales.cashier']
+        };
+        if (href.startsWith('admin/')) return user.role === 'admin';
+        const file = href.split('/').pop();
+        const keys = map[file] || [];
+        if (keys.length === 0) return true;
+        return keys.some(k => hasKey(p, k));
+      }
+      function filterSidebarAndGuard() {
+        const user = getCurrentUser();
+        if (!user) { window.location.href = 'login.html'; return; }
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+          if (!isAllowed(href, user)) a.style.display = 'none';
+        });
+        const adminHeader = Array.from(document.querySelectorAll('.sidebar h2')).find(h=>/Admin/i.test(h.textContent||''));
+        const hasVisibleAdminLink = Array.from(document.querySelectorAll('.sidebar a[href^="admin/"]')).some(a => a.style.display !== 'none');
+        if (adminHeader && !hasVisibleAdminLink) adminHeader.style.display = 'none';
+        const cur = location.pathname.split('/').pop();
+        if (!isAllowed(cur, user)) {
+          const firstAllowed = Array.from(document.querySelectorAll('.sidebar a')).map(a=>a.getAttribute('href')||'').find(h=>isAllowed(h,user));
+          window.location.href = firstAllowed || 'login.html?reason=no_access';
+        }
+      }
+      document.addEventListener('DOMContentLoaded', filterSidebarAndGuard);
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        const btn = document.getElementById('logout-link');
+        if (!btn) return;
+        btn.addEventListener('click', function(ev){
+          ev.preventDefault();
+          try { sessionStorage.removeItem('currentUser'); localStorage.removeItem('currentUser'); } catch (e) {}
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+
+    <h1>VA Platform</h1>
+
+    <form id="breakdown-form">
+      <div class="form-grid">
+        <div class="form-group full">
+          <div style="display:grid; grid-template-columns: 220px 1fr; gap:8px; align-items:center;">
+            <label for="bd-build-kind" style="margin:0;">Build Kind</label>
+            <select id="bd-build-kind">
+              <option value="bundle" selected>Bundle Build</option>
+              <option value="custom">Custom Build</option>
+            </select>
+          </div>
+
+          <div id="bundle-preset-block" style="margin-top:10px;">
+            <label for="bundle-preset">Bundle Preset <span class="optional-label">(Optional - Auto-fill bundle details)</span></label>
+            <select id="bundle-preset" name="bundlePreset">
+              <option value="">-- Select a bundle preset --</option>
+              <option value="starter-prebuilt">Starter Prebuilts Sulit Cost</option>
+            </select>
+          </div>
+
+          <div style="margin-top:10px; display:grid; grid-template-columns: 220px 1fr; gap:8px; align-items:center;">
+            <label for="cash-total" style="margin:0;">Cash Total (₱) <span class="optional-label">(Final selling price)</span></label>
+            <input id="cash-total" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div style="margin-top:10px; display:grid; grid-template-columns: 220px 1fr; gap:8px; align-items:center;">
+            <label for="client-fb" style="margin:0;">Client FB Name</label>
+            <input id="client-fb" name="clientFb" type="text" placeholder="Facebook name of client" />
+          </div>
+          <div style="margin-top:10px; display:grid; grid-template-columns: 220px 1fr; gap:8px; align-items:center;">
+            <label for="client-phone" style="margin:0;">Client Phone</label>
+            <input id="client-phone" name="clientPhone" type="tel" placeholder="e.g. 09xx xxx xxxx" />
+          </div>
+          <div style="margin-top:10px; display:grid; grid-template-columns: 220px 1fr; gap:8px; align-items:center;">
+            <label for="bd-build-type" style="margin:0;">Build Type</label>
+            <select id="bd-build-type">
+              <option value="low end pc build">low end pc build</option>
+              <option value="mid pc build without AIO">mid pc build without AIO</option>
+              <option value="mid pc build with AIO">mid pc build with AIO</option>
+              <option value="hind end pc build">hind end pc build</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group"
+        <div class="form-group">
+          <label for="processor-name">Processor</label>
+          <input id="processor-name" name="processorName" type="text" required placeholder="e.g. Intel Core i7-13700K" />
+        </div>
+        <div class="form-group">
+          <label for="processor-cost">Processor Cost (₱)</label>
+          <input id="processor-cost" name="processorCost" type="number" min="0" step="0.01" required value="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="motherboard-name">Motherboard</label>
+          <input id="motherboard-name" name="motherboardName" type="text" required placeholder="e.g. ASUS ROG Strix B760" />
+        </div>
+        <div class="form-group">
+          <label for="motherboard-cost">Motherboard Cost (₱)</label>
+          <input id="motherboard-cost" name="motherboardCost" type="number" min="0" step="0.01" required value="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="ram-name">RAM</label>
+          <input id="ram-name" name="ramName" type="text" required placeholder="e.g. Corsair Vengeance 32GB DDR5" />
+        </div>
+        <div class="form-group">
+          <label for="ram-cost">RAM Cost (₱)</label>
+          <input id="ram-cost" name="ramCost" type="number" min="0" step="0.01" required value="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="gpu-name">GPU <span class="optional-label">(Optional)</span></label>
+          <input id="gpu-name" name="gpuName" type="text" placeholder="e.g. NVIDIA RTX 4070" />
+        </div>
+        <div class="form-group">
+          <label for="gpu-cost">GPU Cost (₱) <span class="optional-label">(Optional)</span></label>
+          <input id="gpu-cost" name="gpuCost" type="number" min="0" step="0.01" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="storage-name">Storage <span class="optional-label">(Optional)</span></label>
+          <input id="storage-name" name="storageName" type="text" placeholder="e.g. Samsung 980 Pro 1TB" />
+        </div>
+        <div class="form-group">
+          <label for="storage-cost">Storage Cost (₱) <span class="optional-label">(Optional)</span></label>
+          <input id="storage-cost" name="storageCost" type="number" min="0" step="0.01" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="psu-name">Power Supply</label>
+          <input id="psu-name" name="psuName" type="text" required placeholder="e.g. Corsair RM850x 850W" />
+        </div>
+        <div class="form-group">
+          <label for="psu-cost">Power Supply Cost (₱)</label>
+          <input id="psu-cost" name="psuCost" type="number" min="0" step="0.01" required value="0" />
+        </div>
+
+        <div class="form-group full">
+          <label>Additional Components</label>
+          <div id="additional-rows" class="additional-rows"></div>
+          <button type="button" id="add-additional-btn" class="icon-btn add" style="margin-top: 8px;">+ Add Component</button>
+          <div class="optional-label" style="margin-top: 6px;">Leave empty if none.</div>
+        </div>
+
+        <div class="form-group full">
+          <label>VA Names</label>
+          <div id="va-rows" class="va-rows"></div>
+          <button type="button" id="add-va-btn" class="icon-btn add" style="margin-top: 8px;">+ Add Name</button>
+          <div class="optional-label" style="margin-top: 6px;">Default: DAVID, charles</div>
+        </div>
+
+        <div class="form-group full">
+          <button type="submit">Calculate Total</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="total-section" id="total-section" style="display: none;">
+      <h2>Build Breakdown</h2>
+      <ul class="breakdown-list" id="breakdown-list"></ul>
+      <div style="text-align: right; margin-top: 16px;">
+        <div style="font-size: 14px; color: #666; margin-bottom: 4px;">Component Cost</div>
+        <div id="subtotal-amount" style="font-size: 18px; font-weight: 700; color:#334155;">₱ 0.00</div>
+        <hr style="margin:10px 0; border:none; border-top:1px dashed #ddd;"/>
+        <div style="font-size: 14px; color: #666; margin-bottom: 4px;">Cash Total (Final Price)</div>
+        <div class="total-amount" id="total-amount">₱ 0.00</div>
+        <div style="font-size: 14px; color: #666; margin-top: 12px;">Serial Code</div>
+        <div id="build-code" style="font-family: 'Courier New', monospace; font-weight: 700; color: #0b5bd3;">—</div>
+        <button id="copy-lookup-btn" type="button" class="icon-btn" style="margin-top: 8px;">Copy Serial</button>
+        <button onclick="saveBuild()" style="margin-top: 12px; background: #0a7b34; color: white; border: none;">Save Build</button>
+      </div>
+    </div>
+
+    <div id="status" style="margin-top: 16px; min-height: 20px;"></div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, push, set, onValue } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      const form = document.getElementById('breakdown-form');
+      const totalSection = document.getElementById('total-section');
+      const breakdownList = document.getElementById('breakdown-list');
+      const totalAmount = document.getElementById('total-amount');
+      const statusEl = document.getElementById('status');
+
+      const additionalRowsEl = document.getElementById('additional-rows');
+      const addAdditionalBtn = document.getElementById('add-additional-btn');
+      const vaRowsEl = document.getElementById('va-rows');
+      const addVaBtn = document.getElementById('add-va-btn');
+
+      const VA_DEFAULTS = ['DAVID','charles'];
+
+      let currentBuildCode = null; // Serial code for lookup/share
+      let currentBuildKind = 'bundle';
+
+      function addAdditionalRow(name = '', cost = 0) {
+        const row = document.createElement('div');
+        row.className = 'additional-row';
+        row.innerHTML = `
+          <input type="text" name="additionalName" placeholder="e.g. Case, Storage, Cooling, etc." value="${name || ''}">
+          <input type="number" name="additionalCost" min="0" step="0.01" value="${Number(cost) || 0}">
+          <button type="button" class="icon-btn remove" title="Remove">−</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => row.remove());
+        additionalRowsEl.appendChild(row);
+      }
+
+      addAdditionalBtn.addEventListener('click', () => addAdditionalRow());
+
+      // VA names rows as dropdowns
+      function makeVaSelectHtml(selected = '') {
+        const opts = VA_DEFAULTS.map(name => `
+          <option value="${name}" ${name === selected ? 'selected' : ''}>${name}</option>
+        `).join('');
+        return `
+          <select name="vaName">
+            <option value="">-- Select VA --</option>
+            ${opts}
+          </select>
+        `;
+      }
+
+      function refreshVaOptions() {
+        const selects = document.querySelectorAll('#va-rows .va-row select[name="vaName"]');
+        selects.forEach(sel => {
+          const current = sel.value || '';
+          sel.innerHTML = makeVaSelectHtml(current)
+            .replace('<select name="vaName">', '')
+            .replace('</select>', '');
+          sel.value = current;
+        });
+      }
+
+      function addVaRow(selected = '') {
+        const row = document.createElement('div');
+        row.className = 'va-row';
+        row.innerHTML = `
+          ${makeVaSelectHtml(selected)}
+          <button type="button" class="icon-btn remove" title="Remove">−</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => row.remove());
+        vaRowsEl.appendChild(row);
+      }
+
+      addVaBtn.addEventListener('click', () => {
+        const name = (prompt('Enter new VA name:') || '').trim();
+        if (!name) return;
+        if (!VA_DEFAULTS.includes(name)) {
+          VA_DEFAULTS.push(name);
+          VA_DEFAULTS.sort();
+          refreshVaOptions();
+        }
+        addVaRow(name);
+      });
+      // Default: single VA row
+      addVaRow('DAVID');
+
+      function generateBuildCode() {
+        // VA-YYYYMMDD-RANDOM(6)
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // exclude confusing chars
+        const random = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        return `VA-${yyyy}${mm}${dd}-${random}`;
+      }
+
+      const copyLookupBtn = document.getElementById('copy-lookup-btn');
+      copyLookupBtn.addEventListener('click', async () => {
+        if (!currentBuildCode) {
+          setStatus('No serial code yet. Calculate the build first.', 'error');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(currentBuildCode);
+          setStatus('Serial code copied to clipboard.', 'success');
+        } catch (e) {
+          setStatus('Failed to copy serial code.', 'error');
+        }
+      });
+
+      let currentTotal = 0; // subtotal before discount
+      let currentBuildData = null;
+      let bundlePresets = {};
+      let publicLookupRefKey = null; // keeps/upserts the public lookup record to avoid duplicates
+
+      // Load bundle presets from Firebase
+      const presetsRef = ref(db, 'bundlePresets');
+      onValue(presetsRef, (snap) => {
+        bundlePresets = snap.val() || {};
+        updatePresetDropdown();
+      });
+      const cashTotalEl = document.getElementById('cash-total');
+      if (cashTotalEl) {
+        cashTotalEl.addEventListener('input', () => {
+          updatePresetDropdown();
+          if (totalSection && totalSection.style.display !== 'none') {
+            const cashTotal = Number(cashTotalEl.value || 0);
+            document.getElementById('subtotal-amount').textContent = formatMoney(currentTotal||0);
+            document.getElementById('total-amount').textContent = formatMoney(cashTotal);
+          }
+        });
+      }
+
+      function updatePresetDropdown() {
+        const bundlePresetSelect = document.getElementById('bundle-preset');
+        const currentValue = bundlePresetSelect.value;
+        const fmt = (n) => '₱ ' + Number(n||0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        
+        // Clear existing options except the first one
+        bundlePresetSelect.innerHTML = '<option value="">-- Select a bundle preset --</option>';
+        
+        // Add presets from Firebase
+        Object.entries(bundlePresets).forEach(([id, preset]) => {
+          const option = document.createElement('option');
+          option.value = id;
+          const title = preset.title || 'Untitled Preset';
+          const desc = preset.description ? ` - ${preset.description}` : '';
+          // Use totalPrice from preset if available, otherwise calculate
+          const total = preset.totalPrice || (
+            Number(preset?.processor?.cost||0) + Number(preset?.motherboard?.cost||0) + 
+            Number(preset?.ram?.cost||0) + Number(preset?.gpu?.cost||0) + 
+            Number(preset?.storage?.cost||0) + Number(preset?.psu?.cost||0) +
+            (Array.isArray(preset?.additionals) ? preset.additionals.reduce((s,a)=> s + Number(a?.cost||0), 0) : 0)
+          );
+          option.textContent = `${title}${desc} • Cash: ${fmt(total)}`;
+          bundlePresetSelect.appendChild(option);
+        });
+        
+        // Restore previous selection if it still exists
+        if (currentValue && bundlePresets[currentValue]) {
+          bundlePresetSelect.value = currentValue;
+        }
+      }
+
+      // Handle bundle preset selection
+      const bundlePresetSelect = document.getElementById('bundle-preset');
+      const bundlePresetBlock = document.getElementById('bundle-preset-block');
+      const buildKindEl = document.getElementById('bd-build-kind');
+      if (buildKindEl) {
+        const applyKindUI = () => {
+          currentBuildKind = (buildKindEl.value || 'bundle');
+          if (bundlePresetBlock) bundlePresetBlock.style.display = currentBuildKind === 'bundle' ? '' : 'none';
+        };
+        buildKindEl.addEventListener('change', applyKindUI);
+        applyKindUI();
+      }
+
+      function clearBundleInputs(){
+        // Clear component names
+        ['processor-name','motherboard-name','ram-name','gpu-name','storage-name','psu-name']
+          .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        // Reset costs to 0
+        ['processor-cost','motherboard-cost','ram-cost','gpu-cost','storage-cost','psu-cost']
+          .forEach(id => { const el = document.getElementById(id); if (el) el.value = '0'; });
+        // Reset additionals to one empty row
+        additionalRowsEl.innerHTML = '';
+        addAdditionalRow();
+      }
+
+      bundlePresetSelect.addEventListener('change', (e) => {
+        const presetId = e.target.value;
+        // If placeholder (empty) is selected, clear any previous auto-fill
+        if (!presetId || !bundlePresets[presetId]) { clearBundleInputs(); return; }
+
+        const preset = bundlePresets[presetId] || {};
+        
+        // Fill in the form (defensive: fall back to blanks/0)
+        document.getElementById('processor-name').value = (preset.processor?.name)||'';
+        document.getElementById('processor-cost').value = (preset.processor?.cost)||0;
+        document.getElementById('motherboard-name').value = (preset.motherboard?.name)||'';
+        document.getElementById('motherboard-cost').value = (preset.motherboard?.cost)||0;
+        document.getElementById('ram-name').value = (preset.ram?.name)||'';
+        document.getElementById('ram-cost').value = (preset.ram?.cost)||0;
+        document.getElementById('gpu-name').value = (preset.gpu?.name)||'';
+        document.getElementById('gpu-cost').value = (preset.gpu?.cost)||0;
+        document.getElementById('storage-name').value = (preset.storage?.name)||'';
+        document.getElementById('storage-cost').value = (preset.storage?.cost)||0;
+        document.getElementById('psu-name').value = (preset.psu?.name)||'';
+        document.getElementById('psu-cost').value = (preset.psu?.cost)||0;
+        
+        // Auto-fill Cash Total from preset totalPrice
+        if (preset.totalPrice) {
+          document.getElementById('cash-total').value = preset.totalPrice;
+        } else {
+          // Calculate total if not set in preset
+          const calculatedTotal = Number(preset?.processor?.cost||0) + Number(preset?.motherboard?.cost||0) + 
+            Number(preset?.ram?.cost||0) + Number(preset?.gpu?.cost||0) + 
+            Number(preset?.storage?.cost||0) + Number(preset?.psu?.cost||0);
+          document.getElementById('cash-total').value = calculatedTotal;
+        }
+
+        // Clear existing additional rows
+        additionalRowsEl.innerHTML = '';
+        
+        // Add preset additionals
+        if (preset.additionals && preset.additionals.length > 0) {
+          preset.additionals.forEach(item => {
+            addAdditionalRow(item?.name||'', item?.cost||0);
+          });
+        } else {
+          addAdditionalRow();
+        }
+      });
+
+      // Add one empty row by default
+      addAdditionalRow();
+      function formatMoney(n) {
+        return '₱ ' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function setStatus(msg, kind = 'muted') {
+        statusEl.className = kind;
+        statusEl.textContent = msg || '';
+        statusEl.style.color = kind === 'error' ? '#b00020' : kind === 'success' ? '#0a7b34' : '#666';
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+
+        const additionals = Array.from(document.querySelectorAll('#additional-rows .additional-row')).map((row, i) => {
+          const rawName = row.querySelector('input[name="additionalName"]').value || '';
+          const cost = Number(row.querySelector('input[name="additionalCost"]').value || 0);
+          const name = rawName.trim() || `Additional #${i + 1}`;
+          return { name, cost };
+        }).filter(a => (a.name && a.name.trim() !== '') || a.cost > 0);
+        const components = [
+          { name: data.get('processorName'), cost: Number(data.get('processorCost') || 0) },
+          { name: data.get('motherboardName'), cost: Number(data.get('motherboardCost') || 0) },
+          { name: data.get('ramName'), cost: Number(data.get('ramCost') || 0) },
+          { name: data.get('gpuName'), cost: Number(data.get('gpuCost') || 0) },
+          { name: data.get('storageName'), cost: Number(data.get('storageCost') || 0) },
+          { name: data.get('psuName'), cost: Number(data.get('psuCost') || 0) },
+          ...additionals
+        ];
+
+        // Include items that either have a name or a non-zero cost (so Additional rows count even if name is blank)
+        const validComponents = components.filter(c => (c.name && c.name.trim() !== '') || (typeof c.cost === 'number' && c.cost > 0));
+
+        let total = 0;
+        breakdownList.innerHTML = '';
+
+        validComponents.forEach(comp => {
+          total += comp.cost;
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${comp.name}</span><span>${formatMoney(comp.cost)}</span>`;
+          breakdownList.appendChild(li);
+        });
+
+        const vaNames = Array.from(document.querySelectorAll('#va-rows .va-row select[name="vaName"]'))
+          .map(sel => (sel.value || '').trim())
+          .filter(n => n);
+
+        const clientFb = (data.get('clientFb') || '').toString().trim();
+        const clientPhone = (data.get('clientPhone') || '').toString().trim();
+
+        const cashTotal = Number(document.getElementById('cash-total')?.value || 0);
+        currentTotal = total; // keep component cost
+        const finalTotal = cashTotal || total; // Use cash total if set, otherwise component cost
+        const buildTierSel = document.getElementById('bd-build-type');
+        const buildTier = (buildTierSel?.value || 'low end pc build').toString();
+        currentBuildData = {
+          buildType: currentBuildKind === 'custom' ? 'custom' : 'bundle',
+          buildTier,
+          clientFb,
+          clientPhone,
+          phone: clientPhone,
+          processor: { name: data.get('processorName'), cost: Number(data.get('processorCost') || 0) },
+          motherboard: { name: data.get('motherboardName'), cost: Number(data.get('motherboardCost') || 0) },
+          ram: { name: data.get('ramName'), cost: Number(data.get('ramCost') || 0) },
+          gpu: { name: data.get('gpuName') || '', cost: Number(data.get('gpuCost') || 0) },
+          storage: { name: data.get('storageName') || '', cost: Number(data.get('storageCost') || 0) },
+          psu: { name: data.get('psuName'), cost: Number(data.get('psuCost') || 0) },
+          additionals: additionals,
+          vaNames: vaNames,
+          subtotal: total,
+          cashTotal: cashTotal,
+          totalCost: finalTotal
+        };
+
+        if (!currentBuildCode) currentBuildCode = generateBuildCode();
+        document.getElementById('build-code').textContent = currentBuildCode;
+
+        document.getElementById('subtotal-amount').textContent = formatMoney(total);
+        totalAmount.textContent = formatMoney(finalTotal);
+        totalSection.style.display = 'block';
+        totalSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        // Upsert a public lookup record immediately so the code is searchable even before saving
+        try {
+          const now = Date.now();
+          const buildRecord = {
+            preview: true, // lookup-only until proceeded from history
+            buildCode: currentBuildCode,
+            buildType: 'PC Breakdown',
+            buildTier: (currentBuildData?.buildTier || 'low end pc build'),
+            employee: '',
+            technician: '',
+            phone: '',
+            technicalStatus: 'Preparing',
+            buildStatus: 'Queued',
+            createdAt: now,
+            logs: {},
+            ...currentBuildData
+          };
+          if (!publicLookupRefKey) {
+            const publicRef = ref(db, 'pc_builds');
+            const newPublicRef = push(publicRef);
+            publicLookupRefKey = newPublicRef.key;
+          }
+          await set(ref(db, `pc_builds/${publicLookupRefKey}`), buildRecord);
+          setStatus('Serial code is now searchable via Serial Lookup.', 'success');
+        } catch (err) {
+          // non-fatal; user can still save later
+          console.warn('Failed to upsert public lookup record:', err);
+        }
+      });
+
+      // Save button
+      window.saveBuild = async function() {
+        if (!currentBuildData) {
+          setStatus('Please calculate the build first.', 'error');
+          return;
+        }
+
+        try {
+          if (!currentBuildCode) currentBuildCode = generateBuildCode();
+          document.getElementById('build-code').textContent = currentBuildCode;
+
+          const now = Date.now();
+
+          // Save in original breakdown path (kept for history/compat)
+          const breakdownRef = ref(db, 'pcBreakdown/builds');
+          const newBuildRef = push(breakdownRef);
+          const breakdownWrite = set(newBuildRef, {
+            ...currentBuildData,
+            buildCode: currentBuildCode,
+            createdAt: now
+          });
+
+          // Save or update the public/lookup-friendly record for serial-lookup page (reuse the same key)
+          if (!publicLookupRefKey) {
+            const newPublicRef = push(ref(db, 'pc_builds'));
+            publicLookupRefKey = newPublicRef.key;
+          }
+          const publicWrite = set(ref(db, `pc_builds/${publicLookupRefKey}`), {
+            preview: true,
+            buildCode: currentBuildCode,
+            buildType: 'PC Breakdown',
+            buildTier: (currentBuildData?.buildTier || 'low end pc build'),
+            employee: '',
+            technician: '',
+            phone: '',
+            technicalStatus: 'Preparing',
+            buildStatus: 'Queued',
+            createdAt: now,
+            logs: {},
+            // include specs so they can be shown by the lookup page
+            ...currentBuildData
+          });
+
+          await Promise.all([breakdownWrite, publicWrite]);
+
+          setStatus('Build saved successfully! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = 'pc-breakdown-history.html';
+          }, 1000);
+        } catch (err) {
+          setStatus(`Error saving build: ${err.message}`, 'error');
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inventory System (Firebase)</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        margin: 24px 24px 24px 240px;
+        max-width: 1100px;
+        background: #000000;
+        color:#0f172a;
+        position: relative;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image:
+          radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%),
+          radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%),
+          radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body::after {
+        content: '';
+        position: fixed;
+        top: -10%; right: 15%;
+        width: 600px; height: 600px;
+        background-image:
+          radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%),
+          radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%),
+          radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%),
+          radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%);
+        transform: rotate(-15deg);
+        pointer-events: none; z-index: 0;
+      }
+      body > * { position: relative; z-index: 1; }
+
+      h1 { margin: 0 0 16px; color: #ffffff; text-shadow: 0 4px 12px rgba(255,0,0,0.6), 0 2px 4px rgba(255,0,0,0.4); }
+
+      /* Layout */
+      form, .toolbar { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 8px; align-items: end; }
+      form input { padding: 10px; width: 100%; box-sizing: border-box; }
+      form > div { display:flex; flex-direction: column; gap:4px; }
+      form label { font-weight: 600; font-size: 14px; color: #000000; margin-bottom: 4px; background: rgba(255,255,255,0.9); padding: 4px 8px; border-radius: 4px; width: fit-content; }
+
+      /* Controls */
+      button { padding: 10px 14px; cursor: pointer; border:1px solid #e5e7eb; background:#fff; border-radius:8px; transition: background .15s, box-shadow .15s, transform .02s; }
+      button:hover { background:#f3f4f6; }
+      button:active { transform: translateY(1px); }
+      input, select, textarea { border:1px solid #e5e7eb; border-radius:8px; background:#fff; }
+      input:focus, select:focus, textarea:focus { outline: none; border-color:#94b8ff; box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
+
+      /* Panels */
+      .toolbar, form, .filters { background:#fff; border:2px solid #000; border-radius:10px; padding:12px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .panel { border: 2px solid #000; border-radius: 8px; padding: 12px; background: #fff; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+
+      /* Table */
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background: #f6f6f6; }
+      tbody tr:nth-child(even) { background: #fafafa; }
+
+      .right { text-align: right; }
+      .muted { color: #666; font-size: 12px; }
+      .row-actions { display: flex; gap: 6px; }
+      #status { margin-top: 8px; min-height: 20px; }
+      .error { color: #b00020; }
+      .success { color: #0a7b34; }
+      .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f1f1; }
+      .badge.low { background: #fff3e0; color: #b45309; }
+      .badge.high { background: #e8f5e9; color: #1b5e20; }
+
+      /* Sidebar */
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+
+      @media (max-width: 950px) {
+        form, .toolbar { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">VA Platform</a>
+      <a href="pc-breakdown-history.html">VA Records</a>
+      <a href="bundle-presets.html">Bundle Presets</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin/admin-account.html">Admin Accounts</a>
+      <a href="#" class="logout-btn" onclick="logout(event)">Logout</a>
+    </aside>
+    <script>
+      // Sidebar highlight + permission filter + route guard
+      function getCurrentUser() {
+        try {
+          const cu = JSON.parse(sessionStorage.getItem('currentUser')||'null');
+          if (cu) return cu;
+          const au = JSON.parse(sessionStorage.getItem('adminUser')||'null');
+          if (au) return { username: au.username || 'admin', role: 'admin', permissions: {} };
+          return null;
+        } catch { return null; }
+      }
+      function hasKey(perms, path) {
+        return path.split('.').reduce((acc,k)=> (acc && acc[k]!=null)? acc[k] : undefined, perms) === true;
+      }
+      function isAllowed(href, user) {
+        if (!user) return false;
+        // Admins can access all pages
+        if ((user.role || '').toString() === 'admin') return true;
+        const p = user.permissions || {};
+        const map = {
+          'index.html': ['va.inventory','sales.inventory','techArea.inventory'],
+          'pc-build-tracker.html': ['va.pcBuild','sales.pcBuild'],
+          'follow-up.html': ['va.followup','sales.followup'],
+          'service-tracker.html': ['va.serviceTracker','techArea.serviceTracker'],
+          'service-history.html': ['va.serviceHistory'],
+'build-history.html': ['va.buildHistory','sales.buildHistory'],
+          'pc-breakdown.html': ['techArea.pcBreakdown'],
+          'pc-breakdown-history.html': ['techArea.pcBreakdownHistory'],
+          'bundle-presets.html': ['sales.bundlePresets'],
+          'technical-area.html': ['techArea.technicalArea'],
+          'technician-logs.html': ['techArea.technicianLogs'],
+          'cashier.html': ['sales.cashier']
+        };
+        if (href.startsWith('admin/')) return user.role === 'admin';
+        const file = href.split('/').pop();
+        const keys = map[file] || [];
+        if (keys.length === 0) return true;
+        return keys.some(k => hasKey(p, k));
+      }
+      function filterSidebarAndGuard() {
+        const user = getCurrentUser();
+        if (!user) { window.location.href = 'login.html'; return; }
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+          if (!isAllowed(href, user)) a.style.display = 'none';
+        });
+        const adminHeader = Array.from(document.querySelectorAll('.sidebar h2')).find(h=>/Admin/i.test(h.textContent||''));
+        const hasVisibleAdminLink = Array.from(document.querySelectorAll('.sidebar a[href^="admin/"]')).some(a => a.style.display !== 'none');
+        if (adminHeader && !hasVisibleAdminLink) adminHeader.style.display = 'none';
+        const cur = location.pathname.split('/').pop();
+        if (!isAllowed(cur, user)) {
+          const firstAllowed = Array.from(document.querySelectorAll('.sidebar a')).map(a=>a.getAttribute('href')||'').find(h=>isAllowed(h,user));
+          window.location.href = firstAllowed || 'login.html?reason=no_access';
+        }
+      }
+      document.addEventListener('DOMContentLoaded', filterSidebarAndGuard);
+      // Admin shortcut key: Ctrl+Shift+A
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+          e.preventDefault();
+          window.location.href = 'admin-login.html';
+        }
+      });
+      // Logout function
+      function logout(e) {
+        e.preventDefault();
+        sessionStorage.removeItem('currentUser');
+        sessionStorage.removeItem('adminUser');
+        window.location.href = 'login.html';
+      }
+    </script>
+    <h1>Inventory</h1>
+
+    <form id="item-form">
+      <div>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" required placeholder="e.g. USB-C Cable" />
+      </div>
+      <div>
+        <label for="qty">Quantity</label>
+        <input id="qty" name="qty" type="number" min="0" step="1" required value="0" />
+      </div>
+      <div>
+        <label for="price">Price</label>
+        <input id="price" name="price" type="number" min="0" step="0.01" required value="0" />
+      </div>
+      <div>
+        <label for="location">Location</label>
+        <input id="location" name="location" type="text" placeholder="e.g. Aisle 3" />
+      </div>
+      <div>
+        <button type="submit">Add item</button>
+      </div>
+    </form>
+
+    <div class="toolbar" style="grid-template-columns: 1fr auto; margin-top: 12px;">
+      <input id="search" type="search" placeholder="Search by name" />
+      <span class="muted" id="count">0 items</span>
+    </div>
+
+    <table class="panel" style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th class="right">Qty</th>
+          <th class="right">Price</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="items-body"></tbody>
+    </table>
+
+    <div id="status" class="muted"></div>
+
+    <script type="module">
+      // Firebase v10+ via ESM CDN
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, push, set, onValue, update, remove } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      // Your Firebase configuration (provided)
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      // DOM elements
+      const form = document.getElementById('item-form');
+      const tbody = document.getElementById('items-body');
+      const statusEl = document.getElementById('status');
+      const countEl = document.getElementById('count');
+      const searchEl = document.getElementById('search');
+
+      const itemsRef = ref(db, 'inventory/items');
+      let itemsCache = {}; // { id: { ...item } }
+
+      function fmtMoney(n) { return Number(n || 0).toFixed(2); }
+      function fmtDate(ts) {
+        if (!ts) return '-';
+        try { return new Date(ts).toLocaleString(); } catch { return '-'; }
+      }
+      function setStatus(msg, kind = 'muted') {
+        statusEl.className = kind;
+        statusEl.textContent = msg || '';
+      }
+
+      const LOW_STOCK_THRESHOLD = 5;
+      function computeStatus(q) { return Number(q || 0) < LOW_STOCK_THRESHOLD ? 'Low Stock' : 'High Stock'; }
+      function statusBadge(val) { const cls = (val === 'Low Stock') ? 'badge low' : 'badge high'; return `<span class="${cls}">${val}</span>`; }
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const entries = Object.entries(itemsCache);
+        entries.sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''));
+
+        let visible = 0;
+        tbody.innerHTML = '';
+        for (const [id, item] of entries) {
+          const hay = `${item.name || ''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          visible++;
+
+          const tr = document.createElement('tr');
+          tr.dataset.id = id;
+          tr.innerHTML = `
+            <td>${item.name || ''}</td>
+            <td class="right">
+              <button class="dec" title="Decrease" style="padding:4px 8px;">-</button>
+              <input type="number" class="qty" min="0" step="1" value="${Number(item.quantity || 0)}" style="width: 70px;" />
+              <button class="inc" title="Increase" style="padding:4px 8px;">+</button>
+            </td>
+            <td class="right">₱ <input type="number" class="price" min="0" step="0.01" value="${fmtMoney(item.price)}" style="width: 110px;" /></td>
+            <td><input type="text" class="location" value="${item.location || ''}" style="width: 140px;" /></td>
+            <td>${statusBadge(computeStatus(item.quantity))}</td>
+            <td class="muted">${fmtDate(item.updatedAt || item.createdAt)}</td>
+            <td>
+              <div class="row-actions">
+                <button class="save" title="Save changes">Save</button>
+                <button class="delete" title="Delete item" style="background:#fff;border:1px solid #d33;color:#d33;">Delete</button>
+              </div>
+            </td>`;
+          tbody.appendChild(tr);
+        }
+        const total = entries.length;
+        countEl.textContent = `${visible} / ${total} items`;
+      }
+
+      // Live subscription
+      onValue(itemsRef, (snap) => {
+        itemsCache = snap.val() || {};
+        render();
+      }, (err) => setStatus(`Realtime subscription error: ${err.message}`, 'error'));
+
+      // Create
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const name = (data.get('name') || '').toString().trim();
+        const quantity = Number(data.get('qty') || 0);
+        const price = Number(data.get('price') || 0);
+        const location = (data.get('location') || '').toString().trim();
+        const status = computeStatus(quantity);
+        if (!name) { setStatus('Name is required.', 'error'); return; }
+
+        try {
+          const keyRef = push(itemsRef);
+          await set(keyRef, {
+            name, quantity, price, location, status,
+            createdAt: Date.now(), updatedAt: Date.now()
+          });
+          form.reset();
+          setStatus('Item added.', 'success');
+        } catch (err) {
+          setStatus(`Failed to add item: ${err.message}`,'error');
+        }
+      });
+
+      // Update/Delete using event delegation
+      tbody.addEventListener('click', async (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLElement)) return;
+        const tr = target.closest('tr');
+        if (!tr) return;
+        const id = tr.dataset.id;
+        if (!id) return;
+
+        if (target.classList.contains('inc') || target.classList.contains('dec')) {
+          const qtyEl = tr.querySelector('input.qty');
+          let q = Number(qtyEl?.value || 0);
+          q += target.classList.contains('inc') ? 1 : -1;
+          if (q < 0) q = 0;
+          qtyEl.value = String(q);
+          try {
+            await update(ref(db, `inventory/items/${id}`), { quantity: q, status: computeStatus(q), updatedAt: Date.now() });
+            setStatus('Quantity updated.', 'success');
+          } catch (err) {
+            setStatus(`Failed to update qty: ${err.message}`,'error');
+          }
+          return;
+        }
+
+        if (target.classList.contains('save')) {
+          const qtyEl = tr.querySelector('input.qty');
+          const priceEl = tr.querySelector('input.price');
+          const locEl = tr.querySelector('input.location');
+          const quantity = Number(qtyEl?.value || 0);
+          const price = Number(priceEl?.value || 0);
+          const location = (locEl?.value || '').toString();
+          const status = computeStatus(quantity);
+          try {
+            await update(ref(db, `inventory/items/${id}`), { quantity, price, location, status, updatedAt: Date.now() });
+            setStatus('Item updated.', 'success');
+          } catch (err) {
+            setStatus(`Failed to update: ${err.message}`,'error');
+          }
+        }
+
+        if (target.classList.contains('delete')) {
+          if (!confirm('Delete this item?')) return;
+          try {
+            await remove(ref(db, `inventory/items/${id}`));
+            setStatus('Item deleted.', 'success');
+          } catch (err) {
+            setStatus(`Failed to delete: ${err.message}`,'error');
+          }
+        }
+      });
+
+      // Filter
+      searchEl.addEventListener('input', render);
+
+      // Hint about rules if writes fail
+      window.addEventListener('unhandledrejection', (ev) => {
+        if (String(ev.reason?.code || '').includes('PERMISSION_DENIED')) {
+          setStatus('Permission denied. Check your Realtime Database rules or enable authentication.', 'error');
+        }
+      });
+    </script>
+  </body>
+</html>

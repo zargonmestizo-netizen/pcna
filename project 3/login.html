@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - PC Byte System</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000000;
+        color: #0f172a;
+        position: relative;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image:
+          radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%),
+          radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%),
+          radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body::after {
+        content: '';
+        position: fixed;
+        top: -10%; right: 15%;
+        width: 600px; height: 600px;
+        background-image:
+          radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%),
+          radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%),
+          radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%),
+          radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%);
+        transform: rotate(-15deg);
+        pointer-events: none; z-index: 0;
+      }
+      body > * { position: relative; z-index: 1; }
+
+      .login-container {
+        background: #fff;
+        border: 2px solid #000;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 8px 24px rgba(255,0,0,0.5);
+        width: 100%;
+        max-width: 400px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        color: #000;
+        text-align: center;
+        font-size: 28px;
+        text-shadow: 0 2px 8px rgba(255,0,0,0.3);
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 32px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+        color: #333;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #94b8ff;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.25);
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #000;
+        color: #fff;
+        border: 2px solid #000;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .15s;
+      }
+
+      button:hover {
+        background: #333;
+        box-shadow: 0 4px 12px rgba(255,0,0,0.4);
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      .message {
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-align: center;
+        display: none;
+      }
+
+      .message.error {
+        background: #ffebee;
+        color: #c62828;
+        border: 1px solid #ef5350;
+        display: block;
+      }
+
+      .message.success {
+        background: #e8f5e9;
+        color: #1b5e20;
+        border: 1px solid #66bb6a;
+        display: block;
+      }
+
+      .admin-link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .admin-link a {
+        color: #333;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .admin-link a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <h1>PC Byte System</h1>
+      <p class="subtitle">Employee Login</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required autofocus placeholder="Enter your username" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required placeholder="Enter your password" />
+        </div>
+        <button type="submit">Login</button>
+      </form>
+
+      <div id="message" class="message"></div>
+
+      <div class="admin-link">
+        <small>Press <kbd>Ctrl+Shift+A</kbd> for Admin Access</small>
+      </div>
+    </div>
+
+    <script type="module">
+      // Firebase v10+ via ESM CDN
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, get, update } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      // Crypto helpers
+      const enc = new TextEncoder();
+      function bytesToHex(bytes) {
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      async function sha256Hex(input) {
+        const buf = await crypto.subtle.digest('SHA-256', enc.encode(input));
+        return bytesToHex(new Uint8Array(buf));
+      }
+
+      const form = document.getElementById('login-form');
+      const messageEl = document.getElementById('message');
+
+      function showMessage(msg, type = 'error') {
+        messageEl.textContent = msg;
+        messageEl.className = `message ${type}`;
+      }
+
+      // Show message from redirects (e.g., no access)
+      (function(){
+        try {
+          const params = new URLSearchParams(location.search);
+          if (params.get('reason') === 'no_access') {
+            showMessage('Your account has no access yet. Please contact the administrator to grant permissions.', 'error');
+          }
+        } catch {}
+      })();
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!username || !password) {
+          showMessage('Please enter both username and password.', 'error');
+          return;
+        }
+
+        try {
+          // Get all accounts
+          const accountsRef = ref(db, 'admin/accounts');
+          const snapshot = await get(accountsRef);
+          
+          if (!snapshot.exists()) {
+            showMessage('Invalid username or password.', 'error');
+            return;
+          }
+
+          const accounts = snapshot.val();
+          let foundAccount = null;
+          let accountId = null;
+
+          // Find matching username
+          for (const [id, account] of Object.entries(accounts)) {
+            if (account.username === username) {
+              foundAccount = account;
+              accountId = id;
+              break;
+            }
+          }
+
+          if (!foundAccount) {
+            showMessage('Invalid username or password.', 'error');
+            return;
+          }
+
+          // Check if account is active
+          if (foundAccount.status !== 'active') {
+            showMessage('Your account is inactive. Please contact an administrator.', 'error');
+            return;
+          }
+
+          // Verify password (salted SHA-256 if present; legacy fallback otherwise)
+          if (foundAccount.passwordHash && foundAccount.passwordSalt) {
+            const calc = await sha256Hex(`${foundAccount.passwordSalt}:${password}`);
+            if (calc !== foundAccount.passwordHash) {
+              showMessage('Invalid username or password.', 'error');
+              return;
+            }
+          } else {
+            // Legacy accounts (pre-password feature): username used as password
+            if (password !== username) {
+              showMessage('Invalid username or password.', 'error');
+              return;
+            }
+          }
+
+          // Update last login
+          await update(ref(db, `admin/accounts/${accountId}`), {
+            lastLogin: Date.now()
+          });
+
+          // Check permissions: if non-admin and no permissions checked, show guidance
+          const perms = foundAccount.permissions || {};
+          const anyTrue = (obj) => {
+            try { return Object.values(obj).some(v => typeof v === 'object' ? anyTrue(v) : !!v); } catch { return false; }
+          };
+          if ((foundAccount.role || '') !== 'admin' && !anyTrue(perms)) {
+            showMessage('Your account has no access yet. Please contact the administrator to grant permissions.', 'error');
+            return;
+          }
+
+          // Store session
+          sessionStorage.setItem('currentUser', JSON.stringify({
+            id: accountId,
+            username: foundAccount.username,
+            email: foundAccount.email,
+            role: foundAccount.role,
+            permissions: foundAccount.permissions
+          }));
+
+          showMessage('Login successful! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1000);
+
+        } catch (err) {
+          showMessage(`Login failed: ${err.message}`, 'error');
+        }
+      });
+
+      // Admin shortcut key: Ctrl+Shift+A
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+          e.preventDefault();
+          window.location.href = 'admin-login.html';
+        }
+      });
+    </script>
+  </body>
+</html>

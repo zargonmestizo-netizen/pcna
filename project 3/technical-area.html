@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Technical Area</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      /* Base layout + background (match pc-build-tracker) */
+      body {
+        margin: 24px 24px 24px 240px;
+        max-width: 1100px;
+        background: #000000;
+        color: #0f172a;
+        position: relative;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image:
+          radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%),
+          radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%),
+          radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body::after {
+        content: '';
+        position: fixed;
+        top: -10%; right: 15%;
+        width: 600px; height: 600px;
+        background-image:
+          radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%),
+          radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%),
+          radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%),
+          radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%);
+        transform: rotate(-15deg);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body > * { position: relative; z-index: 1; }
+
+      h1 { margin: 0 0 16px; color: #ffffff; text-shadow: 0 4px 12px rgba(255,0,0,0.6), 0 2px 4px rgba(255,0,0,0.4); }
+      nav { margin-bottom: 16px; }
+      nav a { color: #0b5bd3; text-decoration: none; margin-right: 12px; }
+
+      /* Controls & containers (match tracker) */
+      form, .toolbar { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; background:#fff; border:2px solid #000; border-radius:10px; padding:12px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      @media (max-width: 900px) { .toolbar, form { grid-template-columns: 1fr; } }
+
+      input, select, textarea { padding: 10px; border:1px solid #e5e7eb; border-radius:8px; background:#fff; }
+      input:focus, select:focus, textarea:focus { outline: none; border-color:#94b8ff; box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
+      textarea { resize: vertical; min-height: 36px; }
+
+      button { padding: 10px 14px; cursor: pointer; border:1px solid #e5e7eb; background:#fff; border-radius:8px; transition: background .15s, box-shadow .15s, transform .02s; }
+      button:hover { background:#f3f4f6; }
+      button:active { transform: translateY(1px); }
+      button.small { padding: 6px 8px; font-size: 12px; }
+
+      .btn { padding:8px 12px; border:1px solid #e5e7eb; background:#fff; border-radius:6px; cursor:pointer; }
+      .btn.primary { background:#fff; color:#000; border-color:#000; box-shadow: 0 4px 12px rgba(255,0,0,0.4); font-weight: 600; }
+      .btn.primary:hover { background:#f0f0f0; box-shadow: 0 6px 16px rgba(255,0,0,0.6); }
+      .btn.ghost { background:#fff; color:#333; border-color:#555; }
+
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; margin-top: 16px; }
+      .card { border: 2px solid #000; border-radius: 8px; padding: 12px; background: #fff; box-shadow: 0 4px 12px rgba(255,0,0,0.4); display: flex; flex-direction: column; gap: 8px; }
+      .card:hover { box-shadow: 0 6px 16px rgba(255,0,0,0.6); border-color:#000; }
+      /* When a card is expanded, make it span all columns so other cards don't stretch to its height */
+      .card.expanded { grid-column: 1 / -1; }
+      .card .type-line { display:flex; align-items:center; justify-content: space-between; gap:8px; padding-bottom:4px; border-bottom:1px dashed #e5e7eb; }
+      .collapse-toggle { font-weight: 600; }
+      .card-content { overflow: hidden; max-height: 0; transition: max-height .3s ease; }
+
+      .build-code { font-family: 'Courier New', monospace; font-weight: bold; color: #0b5bd3; font-size: 14px; }
+      .muted { color: #666; font-size: 12px; }
+      .row-actions { display: flex; gap: 6px; }
+      /* Row layout */
+      .card .row { display:flex; align-items:center; gap:8px; }
+      .card .row strong { width:110px; font-size:12px; color:#475569; text-transform:uppercase; letter-spacing:.02em; }
+      .card .row .fill { flex:1; }
+      .row.actions { justify-content:flex-end; border-top:1px dashed #e5e7eb; padding-top:8px; margin-top:4px; }
+
+      /* Status lines */
+      .status-line { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid #eef2f7; border-radius:8px; padding:6px 8px; }
+      .statuses { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; }
+      @media (max-width: 640px){ .statuses { grid-template-columns: 1fr; } }
+      .timer { font-weight:600; }
+      .timer.over { color:#b00020; }
+
+      #status { margin-top: 8px; min-height: 20px; }
+      .error { color: #b00020; }
+      .success { color: #0a7b34; }
+      .notice { background: #fff8db; border: 1px solid #f1e1a6; padding: 10px; border-radius: 6px; margin-top: 12px; }
+
+      .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f1f1; }
+      .badge.stock-ok { background: #eafbea; border: 1px solid #c0e6c8; }
+      .badge.stock-low { background: #fff7e6; border: 1px solid #ffe1b3; }
+      .badge.stock-none { background: #fff1f0; border: 1px solid #f3c2be; }
+      .badge.build-type { background:#eaf1ff; border:1px solid #bfd4ff; color:#0b5bd3; font-weight:600; }
+
+      /* Sidebar (dark) */
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+
+      /* Components checklist */
+      /* Checklist grid */
+      .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 6px; }
+      .comp-item { border: 1px solid #e6e6e6; background: #f9fafb; border-radius: 8px; padding: 8px; }
+      .comp-item.present { background: #f0fff4; border-color: #b7ebc6; }
+      .comp-item label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+      .comp-item input[type="text"] { width: 100%; margin-top: 6px; padding: 6px; font-size: 12px; }
+
+      /* Panels */
+      .panel { border: 2px solid #000; border-radius: 8px; padding: 12px; background: #fff; margin-top: 12px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .section-title { font-weight: 700; margin-bottom: 8px; }
+      #tech-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+      .tech-item { border: 2px solid #000; background: #ffffff; border-radius: 12px; padding: 12px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .tech-picker { display: flex; align-items: center; gap: 6px; }
+
+      .simple-table { width: 100%; border-collapse: collapse; }
+      .simple-table th, .simple-table td { border-bottom: 1px solid #eee; padding: 6px 8px; text-align: left; font-size: 13px; }
+
+      /* Top tabs (match tracker) */
+      .top-tabs { display:flex; gap:6px; margin: 12px 0; }
+      .top-tabs .tab { padding:8px 12px; border:2px solid #000; background:#fff; border-radius:6px; cursor:pointer; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .top-tabs .tab.active { background:#eaf1ff; border-color:#000; box-shadow: 0 6px 16px rgba(255,0,0,0.6); }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">VA Platform</a>
+      <a href="pc-breakdown-history.html">VA Records</a>
+      <a href="bundle-presets.html">Bundle Presets</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin/admin-account.html">Admin Accounts</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Account</h2>
+      <a href="#" id="logout-link" class="logout-btn" style="border-color: rgba(255, 99, 99, 0.4); color: #ff6b6b;">Log out</a>
+    </aside>
+    <script>
+      // Sidebar highlight + permission filter + route guard
+      function getCurrentUser() {
+        try {
+          const cu = JSON.parse(sessionStorage.getItem('currentUser')||'null');
+          if (cu) return cu;
+          const au = JSON.parse(sessionStorage.getItem('adminUser')||'null');
+          if (au) return { username: au.username || 'admin', role: 'admin', permissions: {} };
+          return null;
+        } catch { return null; }
+      }
+      function hasKey(perms, path) { return path.split('.').reduce((acc,k)=> (acc && acc[k]!=null)? acc[k] : undefined, perms) === true; }
+      function isAllowed(href, user) {
+        if (!user) return false;
+        // Admins can access all pages
+        if ((user.role || '').toString() === 'admin') return true;
+        const p = user.permissions || {};
+        const map = {
+          'index.html': ['va.inventory','sales.inventory','techArea.inventory'],
+          'pc-build-tracker.html': ['va.pcBuild','sales.pcBuild'],
+          'follow-up.html': ['va.followup','sales.followup'],
+          'service-tracker.html': ['va.serviceTracker','techArea.serviceTracker'],
+          'service-history.html': ['va.serviceHistory'],
+'build-history.html': ['va.buildHistory','sales.buildHistory'],
+          'pc-breakdown.html': ['techArea.pcBreakdown'],
+          'pc-breakdown-history.html': ['techArea.pcBreakdownHistory'],
+          'bundle-presets.html': ['sales.bundlePresets'],
+          'technical-area.html': ['techArea.technicalArea'],
+          'technician-logs.html': ['techArea.technicianLogs'],
+          'cashier.html': ['sales.cashier']
+        };
+        if (href.startsWith('admin/')) return user.role === 'admin';
+        const file = href.split('/').pop();
+        const keys = map[file] || [];
+        if (keys.length === 0) return true;
+        return keys.some(k => hasKey(p, k));
+      }
+      function filterSidebarAndGuard() {
+        const user = getCurrentUser();
+        if (!user) { window.location.href = 'login.html'; return; }
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+          if (!isAllowed(href, user)) a.style.display = 'none';
+        });
+        const adminHeader = Array.from(document.querySelectorAll('.sidebar h2')).find(h=>/Admin/i.test(h.textContent||''));
+        const hasVisibleAdminLink = Array.from(document.querySelectorAll('.sidebar a[href^="admin/"]')).some(a => a.style.display !== 'none');
+        if (adminHeader && !hasVisibleAdminLink) adminHeader.style.display = 'none';
+        const cur = location.pathname.split('/').pop();
+        if (!isAllowed(cur, user)) {
+          const firstAllowed = Array.from(document.querySelectorAll('.sidebar a')).map(a=>a.getAttribute('href')||'').find(h=>isAllowed(h,user));
+          window.location.href = firstAllowed || 'login.html?reason=no_access';
+        }
+      }
+      document.addEventListener('DOMContentLoaded', filterSidebarAndGuard);
+    </script>
+    <script>
+      // Logout handler for the sidebar link
+      document.addEventListener('DOMContentLoaded', function(){
+        const btn = document.getElementById('logout-link');
+        if (!btn) return;
+        btn.addEventListener('click', function(ev){
+          ev.preventDefault();
+          try {
+            sessionStorage.removeItem('currentUser');
+            localStorage.removeItem('currentUser');
+          } catch (e) {}
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+    <h1>Technical Area</h1>
+
+    <div class="top-tabs">
+      <button class="tab active" data-tab="builds">PC Builds</button>
+      <button class="tab" data-tab="service">Service</button>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search by build name, employee, or code" />
+      <span class="muted" id="count">0 builds</span>
+    </div>
+
+    <div id="notice" class="notice" style="display:none;"></div>
+
+    <div id="tbody" class="grid"></div>
+
+    <div id="status" class="muted"></div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, onValue, update, push, set, remove } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      const tbody = document.getElementById('tbody');
+      const statusEl = document.getElementById('status');
+      const countEl = document.getElementById('count');
+      const searchEl = document.getElementById('search');
+      const noticeEl = document.getElementById('notice');
+      const techSummaryEl = document.getElementById('tech-summary');
+      // top tabs
+      const tabs = document.querySelectorAll('.top-tabs .tab');
+      const tabBuilds = document.querySelector('.top-tabs .tab[data-tab="builds"]');
+      const tabService = document.querySelector('.top-tabs .tab[data-tab="service"]');
+      let currentTab = 'builds';
+      // Track which card is expanded so we can preserve it across renders
+      let expandedCardId = null;
+      tabs.forEach(btn => btn.addEventListener('click', () => {
+        tabs.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab || 'builds';
+        // adjust search placeholder and recount
+        if (currentTab === 'builds') {
+          searchEl.placeholder = 'Search by build name, employee, or code';
+        } else {
+          searchEl.placeholder = 'Search by client, device, or ticket code';
+        }
+        render();
+      }));
+      // initialize placeholder for default tab
+      searchEl.placeholder = 'Search by build name, employee, or code';
+
+      const TECH = ["Not Received", "Received", "In Queue"];
+      const BUILD = ["Not Started", "Building", "Finalizing", "Packaging", "Completed"];
+      const SVC_STATUS = ['New','Diagnosing','Waiting Parts','Repairing','Ready for Pickup','Picked Up','Cancelled'];
+      const BUILD_TYPES = ['low end pc build','mid pc build without AIO','mid pc build with AIO','hind end pc build'];
+      const BUILD_TIME_LIMITS = {
+        'low end pc build': 60*60*1000,
+        'mid pc build without AIO': 1.5*60*60*1000,
+        'mid pc build with AIO': 2*60*60*1000,
+        'hind end pc build': 4.5*60*60*1000,
+        'high end pc build': 4.5*60*60*1000,
+      };
+      function limitForType(t){ return BUILD_TIME_LIMITS[String(t||'').toLowerCase()] ?? BUILD_TIME_LIMITS['low end pc build']; }
+
+      const COMPONENT_FIELDS = [
+        { key: 'cpu', label: 'Processor' },
+        { key: 'gpu', label: 'GPU' },
+        { key: 'motherboard', label: 'Motherboard' },
+        { key: 'ramType', label: 'RAM Type' },
+        { key: 'ram', label: 'RAM' },
+        { key: 'storage', label: 'Storage' },
+        { key: 'psu', label: 'Power Supply' },
+        { key: 'cooler', label: 'Cooler' },
+        { key: 'fans', label: 'Additional Fans' },
+        { key: 'casing', label: 'Casing' },
+      ];
+      const EDITABLE_COMPONENTS = new Set(['psu','cooler','fans','casing']);
+      function esc(s) { return String(s ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\\"': '&quot;' }[c])); }
+      function displayBuildType(s){
+        const t = String(s||'low end pc build');
+        const titled = t.replace(/\b([a-z])(\w*)/g, (_,a,b)=>a.toUpperCase()+b);
+        return titled.replace(/Aio/g,'AIO');
+      }
+
+      function fmtDate(ts) { try { return ts ? new Date(ts).toLocaleString() : '-'; } catch { return '-'; } }
+      function setStatus(msg, kind = 'muted') { statusEl.className = kind; statusEl.textContent = msg || ''; }
+      const REMARKS = ["", "In Stock", "Low Stock", "No Stock"];
+      function normalizeRemarks(raw) {
+        const s = String(raw || '').trim().replace(/^[\\'\"]+|[\\'\"]+$/g, '');
+        const m = {
+          'in stock': 'In Stock', 'in': 'In Stock', 'stock': 'In Stock',
+          'low stock': 'Low Stock', 'low': 'Low Stock',
+          'no stock': 'No Stock', 'none': 'No Stock', 'no': 'No Stock'
+        };
+        return m[s.toLowerCase()] || '';
+      }
+      function stockClass(r) {
+        if (r === 'In Stock') return 'stock-ok';
+        if (r === 'Low Stock') return 'stock-low';
+        if (r === 'No Stock') return 'stock-none';
+        return '';
+      }
+      function stockBadgeHtml(raw) {
+        const r = normalizeRemarks(raw);
+        if (!r) return '';
+        const cls = stockClass(r);
+        return `<span class=\"badge ${cls}\">${r}</span>`;
+      }
+
+      // Technicians list (with Add Name support)
+      const DEFAULT_TECHS = ['zed','mabi','ezrael','gio'];
+      function loadSavedTechs() { try { return JSON.parse(localStorage.getItem('technicians')||'[]'); } catch { return []; } }
+      function saveSavedTechs(list) { try { localStorage.setItem('technicians', JSON.stringify(Array.from(new Set((list||[]).map(n=>String(n||'').trim()).filter(Boolean))))); } catch {} }
+      function seenTechsFromData() {
+        try {
+          const fromBuilds = Object.values(buildsCache || {}).map(b => (b.technician||'').toString().trim());
+          const fromSvc = Object.values(ticketsCache || {}).map(t => (t.technician||'').toString().trim());
+          return Array.from(new Set([...fromBuilds, ...fromSvc].filter(Boolean)));
+        } catch { return []; }
+      }
+      function getAllTechnicians() {
+        return Array.from(new Set([ ...DEFAULT_TECHS, ...loadSavedTechs(), ...seenTechsFromData() ])).sort((a,b)=>a.localeCompare(b));
+      }
+      function technicianSelectHtml(value) {
+        const opts = getAllTechnicians();
+        const val = (value||'').toString();
+        return '<select class=\"technicianSelect\">\n<option value=\"\">-- Select technician --</option>' +
+          opts.map(n => `<option value=\"${esc(n)}\" ${n===val?'selected':''}>${esc(n)}</option>`).join('') + '</select>';
+      }
+      function refreshAllTechSelects() {
+        const opts = getAllTechnicians();
+        document.querySelectorAll('select.technicianSelect').forEach(sel => {
+          const cur = sel.value;
+          sel.innerHTML = '<option value=\"\">-- Select technician --</option>' + opts.map(n=>`<option value=\"${esc(n)}\">${esc(n)}</option>`).join('');
+          if (cur && opts.includes(cur)) sel.value = cur;
+        });
+      }
+      function renderTechSummary(entries) {
+        const counts = new Map();
+        for (const [, b] of entries) {
+          const tech = (b.technician||'').toString().trim(); if (!tech) continue;
+          const pending = (b.buildStatus||'Not Started') !== 'Completed';
+          if (pending) counts.set(tech, (counts.get(tech)||0)+1);
+        }
+        const techs = getAllTechnicians();
+        const html = techs.map(t => `<div class=\"tech-item\"><strong>${esc(t)}</strong><div class=\"muted\">pending: ${counts.get(t)||0}</div></div>`).join('');
+        if (techSummaryEl) techSummaryEl.innerHTML = html || '<div class=\"muted\">No technicians yet.</div>';
+      }
+
+      // Data refs
+      const buildsRef = ref(db, 'pc_builds');
+      const ticketsRef = ref(db, 'pc_service_tickets');
+      let buildsCache = {};
+      let ticketsCache = {};
+
+      async function addLog(id, message) {
+        try {
+          const keyRef = push(ref(db, `pc_builds/${id}/logs`));
+          await set(keyRef, { message: message.toString(), at: Date.now() });
+        } catch {}
+      }
+
+      function selectHtml(options, value, cls) {
+        return `<select class=\"${cls}\">` + options.map(o => `<option value=\"${o}\" ${o===value? 'selected':''}>${o}</option>`).join('') + `</select>`;
+      }
+
+      let buildTimersInterval = null;
+      function setupBuildTimers() {
+        if (buildTimersInterval) clearInterval(buildTimersInterval);
+        const renderMs = (ms) => {
+          const mins = Math.floor(ms/60000); const secs = Math.floor((ms%60000)/1000);
+          return `${mins}m ${String(secs).padStart(2,'0')}s`;
+        };
+        const update = () => {
+          const now = Date.now();
+          const upd = (selector) => {
+            document.querySelectorAll(selector).forEach(el => {
+              const start = Number(el.getAttribute('data-start')||0);
+              el.textContent = start ? renderMs(now - start) : '';
+            });
+          };
+          upd('.build-timer');
+          upd('.finalizing-timer');
+          upd('.packaging-timer');
+          // total timer across phases with limit coloring
+          document.querySelectorAll('.total-timer').forEach(el => {
+            const done = Number(el.getAttribute('data-done')||0);
+            const b = Number(el.getAttribute('data-bstart')||0);
+            const f = Number(el.getAttribute('data-fstart')||0);
+            const p = Number(el.getAttribute('data-pstart')||0);
+            const type = el.getAttribute('data-type') || '';
+            let total = done;
+            if (b) total += (now - b);
+            if (f) total += (now - f);
+            if (p) total += (now - p);
+            el.textContent = renderMs(total);
+            const limit = limitForType(type);
+            if (total > limit) el.classList.add('over'); else el.classList.remove('over');
+          });
+        };
+        update();
+        buildTimersInterval = setInterval(update, 1000);
+      }
+
+      // Keep viewport anchored when layouts reflow (e.g., expand/collapse)
+      function keepViewportPosition(el, mutate) {
+        try {
+          const before = el.getBoundingClientRect().top;
+          mutate();
+          requestAnimationFrame(() => {
+            const after = el.getBoundingClientRect().top;
+            const dy = after - before;
+            if (dy) window.scrollBy(0, dy);
+          });
+        } catch { mutate(); }
+      }
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const buildEntries = Object.entries(buildsCache).sort((a,b)=> (a[1].buildName||'').localeCompare(b[1].buildName||''));
+        const svcEntries = Object.entries(ticketsCache).sort((a,b)=> (b[1].updatedAt||0)-(a[1].updatedAt||0));
+        // pending counts
+        const buildPending = buildEntries.reduce((n,[,b]) => n + (((b.buildStatus||'Not Started') !== 'Completed') ? 1 : 0), 0);
+        const servicePending = svcEntries.reduce((n,[,t]) => n + ((((t.status||'New') !== 'Picked Up') && ((t.status||'New') !== 'Cancelled')) ? 1 : 0), 0);
+        // update tab labels
+        if (tabBuilds) tabBuilds.textContent = `PC Builds (${buildPending})`;
+        if (tabService) tabService.textContent = `Service (${servicePending})`;
+        tbody.innerHTML = '';
+        let vis = 0; let pendingPrep = 0;
+        const renderBuilds = (currentTab !== 'service');
+        const renderService = (currentTab !== 'builds');
+        const total = currentTab === 'builds' ? buildEntries.length : currentTab === 'service' ? svcEntries.length : (buildEntries.length + svcEntries.length);
+        // expose for count line update
+        const pendingForTab = currentTab === 'builds' ? buildPending : servicePending;
+
+        // PC Builds
+        if (renderBuilds) for (const [id, build] of buildEntries) {
+          // Exclude preview/lookup-only records created from PC Breakdown until explicitly proceeded
+          if (build.preview === true) continue;
+          const hay = `${build.buildName||''} ${build.employee||''} ${build.buildCode||''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          vis++;
+          if ((build.salesStatus||'') === 'Preparing' && (build.technicalStatus || 'Not Received') === 'Not Received') pendingPrep++;
+          const tech = build.technicalStatus || TECH[0];
+          const bstat = build.buildStatus || BUILD[0];
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.dataset.id = id;
+          card.dataset.kind = 'build';
+          const comps = build.components || {};
+          const checklistHtml = `<div class=\"comp-grid\">` + COMPONENT_FIELDS.map(({key,label}) => {
+            const item = comps[key] || {};
+            const checked = (item.present || false) ? 'checked' : '';
+            const val = esc(item.model || '');
+            const remarks = (item.remarks || '').toString();
+            const presentCls = (item.present || false) ? ' present' : '';
+            const isEditable = EDITABLE_COMPONENTS.has(key);
+            const presentAttr = isEditable ? '' : 'disabled';
+            const modelDisabled = isEditable ? ((item.present || false) ? '' : 'disabled') : 'disabled';
+            const remarksDisabled = isEditable ? ((item.present || false) ? '' : 'disabled') : 'disabled';
+            const remarksOpts = REMARKS.map(r => `<option value=\\\"${r}\\\" ${remarks===r?'selected':''}>${r || 'None'}</option>`).join('');
+            const badge = stockBadgeHtml(remarks);
+            return `<div class=\"comp-item${presentCls}\"><label><input type=\"checkbox\" class=\"comp-${key}-present\" ${presentAttr} ${checked}/> ${label}</label><input type=\"text\" class=\"comp-${key}\" value=\"${val}\" placeholder=\"Model / details\" ${modelDisabled} /><select class=\"comp-${key}-remarks\" ${remarksDisabled} style=\"margin-top:6px;width:100%;\">${remarksOpts}</select>${badge?`<div style=\\\"margin-top:6px;\\\">${badge}</div>`:''}</div>`;
+          }).join('') + `</div>`;
+          let timerHtml = '';
+          if (bstat === 'Building') {
+            timerHtml = `<div class=\"muted\">Building: <span class=\"timer build-timer\" data-start=\"${build.buildingStartedAt||''}\"></span></div>`;
+          } else if (bstat === 'Finalizing') {
+            timerHtml = `<div class=\"muted\">Finalizing: <span class=\"timer finalizing-timer\" data-start=\"${build.finalizingStartedAt||''}\"></span></div>`;
+          } else if (bstat === 'Packaging') {
+            timerHtml = `<div class=\"muted\">Packaging: <span class=\"timer packaging-timer\" data-start=\"${build.packagingStartedAt||''}\"></span></div>`;
+          }
+          const totalDone = (Number(build.buildDurationMs||0) + Number(build.finalizingDurationMs||0) + Number(build.packagingDurationMs||0));
+          const tierOrType = (build.buildTier || build.buildType || 'low end pc build').toString();
+          // Only include a running start time for the CURRENT phase to avoid double counting;
+          // when Completed, omit all start timestamps so total time stops.
+          const isCompleted = (bstat === 'Completed');
+          const isB = (bstat === 'Building');
+          const isF = (bstat === 'Finalizing');
+          const isP = (bstat === 'Packaging');
+          const bStart = isCompleted ? '' : (isB ? (build.buildingStartedAt||'') : '');
+          const fStart = isCompleted ? '' : (isF ? (build.finalizingStartedAt||'') : '');
+          const pStart = isCompleted ? '' : (isP ? (build.packagingStartedAt||'') : '');
+          const totalTimer = `<div class=\"muted\">Total time: <span class=\"timer total-timer\" data-type=\"${tierOrType}\" data-done=\"${totalDone}\" data-bstart=\"${bStart}\" data-fstart=\"${fStart}\" data-pstart=\"${pStart}\"></span></div>`;
+          card.innerHTML = `
+            <div class=\"type-line\">\n              <strong>PC Build</strong>\n              <div style=\"display:flex;align-items:center;gap:8px;\">\n                <span class=\"build-code\">${build.buildCode || 'N/A'}</span>\n                <button class=\"collapse-toggle small btn ghost\" aria-expanded=\"false\">Expand</button>\n                <span class=\"muted expand-time\"></span>\n              </div>\n            </div>\n            <div class=\"card-content\">\n
+            <div class=\"row\"><strong>Build</strong><div class=\"fill\">${esc(build.buildName || '')}</div></div>
+            <div class=\"row\"><strong>Employee</strong><div class=\"fill\">${esc(build.employee || '')}</div></div>
+            <div class=\"row\"><strong>Build Type</strong><span class=\"badge build-type\">${esc(displayBuildType((build.buildTier || build.buildType || 'low end pc build')))}</span></div>
+            <div class=\"statuses\">
+              <div class=\"status-line\"><span>Technical</span>${selectHtml(TECH, tech, 'technicalStatus')}</div>
+              <div class=\"status-line\"><span>Build</span>${selectHtml(BUILD, bstat, 'buildStatus')}</div>
+              <div class=\"status-line\"><span>Technician</span>${technicianSelectHtml((build.technician||'').toString())}</div>
+              <div class=\"status-line\"><span>Action</span><button class=\"markReceived small btn ghost\" ${tech==='Received' ? 'disabled' : ''}>Mark Received</button></div>
+            </div>
+            ${timerHtml}
+            ${totalTimer}
+            <div><strong>Components</strong>${checklistHtml}</div>
+            <div class=\"muted\">${fmtDate(build.updatedAt || build.createdAt)}</div>
+            <div class=\"row actions\">\n              <button class=\"save btn primary\">Save</button>
+              <button class=\"finishBuild btn ghost\" ${bstat==='Completed' ? 'disabled' : ''}>Finish Build</button>
+            </div>\n            </div>`;
+          tbody.appendChild(card);
+        }
+
+        // Service Tickets
+        if (renderService) for (const [id, t] of svcEntries) {
+          const hay = `${t.clientName||''} ${t.device||''} ${t.ticketCode||''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          vis++;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.dataset.id = id;
+          card.dataset.kind = 'service';
+          const needsConfirm = (t.underWarranty === true) && (t.cashierConfirmed !== true);
+          const warrantyBadge = `<span class=\"badge ${t.underWarranty?'warn':'ok'}\">${t.underWarranty?'Under Warranty':'Not Under Warranty'}</span>`;
+          const confirmBadge = t.underWarranty ? (t.cashierConfirmed ? '<span class=\"badge ok\" style=\"margin-left:6px;\">Cashier Confirmed</span>' : '<span class=\"badge err\" style=\"margin-left:6px;\">Waiting cashier confirmation</span>') : '';
+          const gateBanner = needsConfirm ? '<div class=\"notice\">Under-warranty ticket: waiting for cashier confirmation. Editing is locked.</div>' : '';
+          card.innerHTML = `
+            <div class=\"type-line\">\n              <strong>Service</strong>\n              <div style=\"display:flex;align-items:center;gap:8px;\">\n                <span class=\"build-code\">${t.ticketCode || 'N/A'}</span>\n                <button class=\"collapse-toggle small btn ghost\" aria-expanded=\"false\">Expand</button>\n                <span class=\"muted expand-time\"></span>\n              </div>\n            </div>\n            <div class=\"card-content\">\n
+            ${gateBanner}
+            <div class=\"row\"><strong>Client</strong><input type=\"text\" class=\"svc-clientName fill\" value=\"${esc(t.clientName||'')}\" /></div>
+            <div class=\"row\"><strong>Phone</strong><input type=\"tel\" class=\"svc-phone fill\" value=\"${esc(t.phone||'')}\" /></div>
+            <div class=\"row\"><strong>Device</strong><input type=\"text\" class=\"svc-device fill\" value=\"${esc(t.device||'')}\" /></div>
+            <div class=\"row\"><strong>Warranty</strong><div class=\"fill\">${warrantyBadge} ${confirmBadge}</div></div>
+            <div class=\"statuses\">\r
+              <div class=\"status-line\"><span>Priority</span>${selectHtml(['Low','Normal','High','Urgent'], (t.priority||'Normal'), 'svc-priority')}</div>
+              <div class=\"status-line\"><span>Status</span>${selectHtml(SVC_STATUS, (t.status||'New'), 'svc-status')}</div>
+            </div>
+            <div><strong>Issue</strong> <textarea class=\"svc-issue\" style=\"width:100%;\">${(t.issue||'').toString()}</textarea></div>
+            <div class=\"row\"><strong>Technician</strong><div class=\"fill\">${technicianSelectHtml((t.technician||'').toString())}</div></div>
+            <div class=\"muted\">${fmtDate(t.updatedAt || t.createdAt)}</div>
+            <div class=\"row actions\"> <button class=\"svc-save btn primary\">Save</button> <button class=\"svc-pickedUp btn ghost\">Picked Up</button> </div>\n            </div>`;
+          tbody.appendChild(card);
+          if (needsConfirm) {
+            const sel1 = card.querySelector('select.svc-status'); if (sel1) sel1.disabled = true;
+            const sel2 = card.querySelector('select.technicianSelect'); if (sel2) sel2.disabled = true;
+            const btn1 = card.querySelector('.svc-save'); if (btn1) btn1.disabled = true;
+            const btn2 = card.querySelector('.svc-pickedUp'); if (btn2) btn2.disabled = true;
+          }
+        }
+
+        countEl.textContent = `${vis} / ${total} ${currentTab==='builds' ? 'builds' : 'tickets'} (pending ${pendingForTab})`;
+        if (pendingPrep > 0) {
+          noticeEl.style.display = '';
+          noticeEl.textContent = `Heads up: ${pendingPrep} build(s) marked Preparing in Sales.`;
+        } else {
+          noticeEl.style.display = 'none';
+          noticeEl.textContent = '';
+        }
+        // start/update timers for builds currently in Building status
+        setupBuildTimers();
+
+        // Restore expanded/collapsed state across renders (avoid collapsing on Save)
+        document.querySelectorAll('.card').forEach(card => {
+          const btn = card.querySelector('.collapse-toggle');
+          const content = card.querySelector('.card-content');
+          const timeEl = card.querySelector('.expand-time');
+          if (!btn || !content) return;
+          const isExpanded = (card.dataset.id === expandedCardId);
+          if (isExpanded) {
+            btn.setAttribute('aria-expanded', 'true');
+            btn.textContent = 'Collapse';
+            content.style.transition = 'none';
+            content.style.maxHeight = 'none';
+            card.classList.add('expanded');
+            if (timeEl) timeEl.textContent = '';
+          } else {
+            btn.setAttribute('aria-expanded', 'false');
+            btn.textContent = 'Expand';
+            content.style.transition = 'none';
+            content.style.maxHeight = '0px';
+            card.classList.remove('expanded');
+            if (timeEl) timeEl.textContent = '';
+          }
+        });
+      }
+
+      onValue(buildsRef, (snap) => { buildsCache = snap.val() || {}; render(); }, (err) => setStatus(`Realtime error: ${err.message}`, 'error'));
+      onValue(ticketsRef, (snap) => { ticketsCache = snap.val() || {}; render(); }, (err) => setStatus(`Realtime error (service): ${err.message}`, 'error'));
+      searchEl.addEventListener('input', render);
+
+      tbody.addEventListener('click', async (e) => {
+        const t = e.target; if (!(t instanceof HTMLElement)) return;
+        const card = t.closest('.card'); if (!card) return; const id = card.dataset.id; if (!id) return;
+        const kind = card.dataset.kind || 'build';
+
+        // Collapse/expand toggle
+        if (t.classList.contains('collapse-toggle')) {
+          const btn = t;
+          const content = card.querySelector('.card-content');
+          const timeEl = card.querySelector('.expand-time');
+          if (!content) return;
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          if (expanded) {
+            // collapse
+            keepViewportPosition(card, () => {
+              if (getComputedStyle(content).maxHeight === 'none' || !content.style.maxHeight) {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                content.getBoundingClientRect(); // force reflow
+              }
+              content.style.transition = 'max-height 0.3s ease';
+              content.style.maxHeight = '0px';
+              btn.setAttribute('aria-expanded', 'false');
+              btn.textContent = 'Expand';
+              if (timeEl) timeEl.textContent = '';
+              card.classList.remove('expanded');
+            });
+            if (expandedCardId === id) expandedCardId = null;
+          } else {
+            // expand (ensure only one open at a time)
+            // first collapse any other open cards
+            keepViewportPosition(card, () => {
+            document.querySelectorAll('.card .collapse-toggle[aria-expanded=\"true\"]').forEach(otherBtn => {
+              if (otherBtn === btn) return;
+              const otherCard = otherBtn.closest('.card');
+              const otherContent = otherCard?.querySelector('.card-content');
+              const otherTimeEl = otherCard?.querySelector('.expand-time');
+              if (!otherContent) return;
+              if (getComputedStyle(otherContent).maxHeight === 'none' || !otherContent.style.maxHeight) {
+                otherContent.style.maxHeight = otherContent.scrollHeight + 'px';
+                otherContent.getBoundingClientRect(); // force reflow
+              }
+              otherContent.style.transition = 'max-height 0.3s ease';
+              otherContent.style.maxHeight = '0px';
+              otherBtn.setAttribute('aria-expanded', 'false');
+              otherBtn.textContent = 'Expand';
+              if (otherTimeEl) otherTimeEl.textContent = '';
+              if (otherCard) otherCard.classList.remove('expanded');
+            });
+            // mark current card as expanded (full-width row)
+            card.classList.add('expanded');
+            });
+            expandedCardId = id;
+            const start = (window.performance && performance.now) ? performance.now() : Date.now();
+            content.style.transition = 'max-height 0.3s ease';
+            content.style.maxHeight = content.scrollHeight + 'px';
+            const onEnd = (ev) => {
+              if (ev.propertyName !== 'max-height') return;
+              content.removeEventListener('transitionend', onEnd);
+              content.style.maxHeight = 'none';
+              const end = (window.performance && performance.now) ? performance.now() : Date.now();
+              const ms = Math.round(end - start);
+              if (timeEl) { timeEl.textContent = `Expanded in ${ms}ms`; setTimeout(()=>{ if (btn.getAttribute('aria-expanded')==='true') timeEl.textContent=''; }, 2000); }
+            };
+            content.addEventListener('transitionend', onEnd);
+            btn.setAttribute('aria-expanded', 'true');
+            btn.textContent = 'Collapse';
+          }
+          return;
+        }
+
+        if (kind === 'build' && t.classList.contains('markReceived')) {
+          const techSel = card.querySelector('select.technicianSelect');
+          const technician = (techSel?.value || '').toString().trim();
+          if (!technician) { setStatus('Please select the technician before marking as Received.', 'error'); return; }
+          try {
+            const payload = { technicalStatus: 'Received', technician, receivedAt: Date.now(), updatedAt: Date.now() };
+            await update(ref(db, `pc_builds/${id}`), payload);
+            await addLog(id, `${technician} received the PC build.`);
+            setStatus('Set to Received.', 'success');
+          } catch (err) {
+            setStatus(`Failed to update: ${err.message}`, 'error');
+          }
+          return;
+        }
+
+        if (kind === 'build' && t.classList.contains('save')) {
+          const selTech = card.querySelector('select.technicalStatus');
+          const selBuild = card.querySelector('select.buildStatus');
+          const techSel = card.querySelector('select.technicianSelect');
+          const technicalStatus = (selTech?.value || TECH[0]).toString();
+          const buildStatus = (selBuild?.value || BUILD[0]).toString();
+          const technician = (techSel?.value || '').toString().trim();
+          // collect per-component edits
+          const compsUpdate = {};
+          COMPONENT_FIELDS.forEach(({key}) => {
+            const sel = card.querySelector(`select.comp-${key}-remarks`);
+            if (sel) compsUpdate[`components/${key}/remarks`] = normalizeRemarks((sel.value || '').toString());
+            if (EDITABLE_COMPONENTS.has(key)) {
+              const presentEl = card.querySelector(`input.comp-${key}-present`);
+              const modelEl = card.querySelector(`input.comp-${key}`);
+              if (presentEl) compsUpdate[`components/${key}/present`] = !!presentEl.checked;
+              if (modelEl) compsUpdate[`components/${key}/model`] = (modelEl.value || '').toString().trim();
+            }
+          });
+          if (technicalStatus === 'Received' && !technician) { setStatus('Please select the technician when status is Received.', 'error'); return; }
+          const prev = buildsCache[id] || {};
+          try {
+            const payload = { technicalStatus, buildStatus, updatedAt: Date.now(), ...compsUpdate };
+            if (technician) payload.technician = technician;
+            if (buildStatus === 'Completed') payload.completedAt = Date.now();
+            // record start times on transitions
+            if (buildStatus === 'Building' && prev.buildStatus !== 'Building') payload.buildingStartedAt = Date.now();
+            if (buildStatus === 'Finalizing' && prev.buildStatus !== 'Finalizing') payload.finalizingStartedAt = Date.now();
+            if (buildStatus === 'Packaging' && prev.buildStatus !== 'Packaging') payload.packagingStartedAt = Date.now();
+            // store durations when moving to Completed
+            if (buildStatus === 'Completed' && prev.buildStatus !== 'Completed') {
+              const now = Date.now();
+              if (prev.buildingStartedAt && !prev.buildDurationMs) payload.buildDurationMs = now - Number(prev.buildingStartedAt);
+              if (prev.finalizingStartedAt && !prev.finalizingDurationMs) payload.finalizingDurationMs = now - Number(prev.finalizingStartedAt);
+              if (prev.packagingStartedAt && !prev.packagingDurationMs) payload.packagingDurationMs = now - Number(prev.packagingStartedAt);
+            }
+            await update(ref(db, `pc_builds/${id}`), payload);
+            if (technicalStatus !== prev.technicalStatus) {
+              if (technicalStatus === 'Received') await addLog(id, `${technician || prev.technician || 'Technician'} received the PC build.`);
+              if (technicalStatus === 'Not Received') await addLog(id, `Marked Not Received.`);
+            }
+            if (buildStatus !== prev.buildStatus) {
+              if (buildStatus === 'Building' && prev.buildStatus !== 'Building') await addLog(id, `Build started.`);
+              if (buildStatus === 'Completed') await addLog(id, `Build finished. Ready to notify client.`);
+            }
+            setStatus('Statuses updated.', 'success');
+          } catch (err) {
+            setStatus(`Failed to update: ${err.message}`, 'error');
+          }
+          return;
+        }
+
+        if (t.classList.contains('addTechName')) {
+          const name = prompt('Enter technician name:');
+          const trimmed = (name || '').toString().trim();
+          if (!trimmed) return;
+          const list = loadSavedTechs();
+          list.push(trimmed);
+          saveSavedTechs(list);
+          refreshAllTechSelects();
+          setStatus('Technician added.', 'success');
+          return;
+        }
+
+        if (kind === 'build' && t.classList.contains('finishBuild')) {
+          try {
+            const prev = buildsCache[id] || {};
+            const now = Date.now();
+            const payload = { buildStatus: 'Completed', completedAt: now, updatedAt: now };
+            if (prev.buildingStartedAt) payload.buildDurationMs = now - Number(prev.buildingStartedAt);
+            if (prev.finalizingStartedAt) payload.finalizingDurationMs = now - Number(prev.finalizingStartedAt);
+            if (prev.packagingStartedAt) payload.packagingDurationMs = now - Number(prev.packagingStartedAt);
+            await update(ref(db, `pc_builds/${id}`), payload);
+            await addLog(id, `Build finished. Ready to notify client.`);
+            setStatus('Build marked as finished.', 'success');
+          } catch (err) {
+            setStatus(`Failed to finish: ${err.message}`, 'error');
+          }
+          return;
+        }
+
+        if (kind === 'service' && t.classList.contains('svc-save')) {
+          const clientEl = card.querySelector('input.svc-clientName');
+          const phoneEl = card.querySelector('input.svc-phone');
+          const deviceEl = card.querySelector('input.svc-device');
+          const issueEl = card.querySelector('textarea.svc-issue');
+          const prEl = card.querySelector('select.svc-priority');
+          const stEl = card.querySelector('select.svc-status');
+          const techSel = card.querySelector('select.technicianSelect');
+          const clientName = (clientEl?.value||'').toString().trim();
+          const phone = (phoneEl?.value||'').toString().trim();
+          const device = (deviceEl?.value||'').toString().trim();
+          const issue = (issueEl?.value||'').toString();
+          const priority = (prEl?.value||'Normal').toString();
+          const status = (stEl?.value||'New').toString();
+          const technician = (techSel?.value||'').toString().trim();
+          if (!clientName || !device) { setStatus('Client and device are required.', 'error'); return; }
+          try {
+            await update(ref(db, `pc_service_tickets/${id}`), { clientName, phone, device, issue, priority, status, technician, updatedAt: Date.now(), ...(status==='Ready for Pickup'?{readyAt: Date.now()}:{}), ...(status==='Picked Up'?{pickupAt: Date.now()}:{} ) });
+            setStatus('Ticket updated.', 'success');
+          } catch (err) { setStatus(`Failed to update: ${err.message}`, 'error'); }
+          return;
+        }
+
+        if (kind === 'service' && t.classList.contains('svc-pickedUp')) {
+          const rec = ticketsCache[id] || {};
+          if ((rec.status||'') !== 'Picked Up') { setStatus('Set status to Picked Up before archiving.', 'error'); return; }
+          if (!confirm('Archive this ticket to history?')) return;
+          try {
+            const histRef = ref(db, 'pc_service_history');
+            const keyRef = push(histRef);
+            const payload = {
+              ticketCode: (rec.ticketCode||'').toString(),
+              clientName: (rec.clientName||'').toString(),
+              phone: (rec.phone||'').toString(),
+              device: (rec.device||'').toString(),
+              serial: (rec.serial||'').toString(),
+              issue: (rec.issue||'').toString(),
+              priority: (rec.priority||'Normal').toString(),
+              technician: (rec.technician||'').toString(),
+              status: 'Picked Up',
+              createdAt: rec.createdAt || null,
+              updatedAt: rec.updatedAt || null,
+              readyAt: rec.readyAt || null,
+              pickupAt: rec.pickupAt || Date.now(),
+              logs: rec.logs || {}
+            };
+            await set(keyRef, payload);
+            const fuKey = push(ref(db, 'follow_ups'));
+            await set(fuKey, { kind:'Service', clientName: payload.clientName||'', buildName: payload.device||'', issue: payload.issue||'', result:'', replacementItem:'', replacementSerial:'', replacementCost:0, note:'', phone: payload.phone||'', ticketCode: payload.ticketCode||'', technicianName: payload.technician||'', source:'pc_service_history', sourceId: keyRef.key, createdAt: Date.now(), lastFollowUpAt: null, done:false });
+            await remove(ref(db, `pc_service_tickets/${id}`));
+            setStatus('Archived to service history.', 'success');
+          } catch (err) { setStatus(`Failed to archive: ${err.message}`, 'error'); }
+          return;
+        }
+      });
+
+      // Enable/disable model inputs when ticking component presence; add visual state (only for editable components)
+      tbody.addEventListener('change', (e) => {
+        const t = e.target;
+        if (!(t instanceof HTMLElement)) return;
+        // checkbox (editable components only)
+        if (t instanceof HTMLInputElement && t.type === 'checkbox') {
+          const m = /comp-(.+?)-present/.exec(t.className || '');
+          if (!m) return;
+          const key = m[1];
+          if (!EDITABLE_COMPONENTS.has(key)) return;
+          const card = t.closest('.card'); if (!card) return;
+          const modelEl = card.querySelector(`input.comp-${key}`);
+          if (modelEl) modelEl.disabled = !t.checked;
+          const remarksEl = card.querySelector(`select.comp-${key}-remarks`);
+          if (remarksEl) remarksEl.disabled = !t.checked;
+          const itemEl = t.closest('.comp-item');
+          if (itemEl) itemEl.classList.toggle('present', !!t.checked);
+          return;
+        }
+        // remarks select -> update badge visually
+        if (t instanceof HTMLSelectElement) {
+          const m = /comp-(.+?)-remarks/.exec(t.className || '');
+          if (!m) return;
+          const card = t.closest('.card'); if (!card) return;
+          const badgeHtml = stockBadgeHtml(t.value);
+          const nextDiv = t.nextElementSibling;
+          if (nextDiv && nextDiv.tagName === 'DIV' && nextDiv.innerHTML.includes('badge')) {
+            nextDiv.innerHTML = badgeHtml;
+          } else if (badgeHtml) {
+            const d = document.createElement('div'); d.style.marginTop = '6px'; d.innerHTML = badgeHtml; t.insertAdjacentElement('afterend', d);
+          }
+        }
+      });
+
+      window.addEventListener('unhandledrejection', (ev) => {
+        if (String(ev.reason?.code || '').includes('PERMISSION_DENIED')) {
+          setStatus('Permission denied. Check your Realtime Database rules or enable authentication.', 'error');
+        }
+      });
+    </script>
+  </body>
+</html>

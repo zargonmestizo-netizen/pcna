@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Follow Up</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        margin: 24px 24px 24px 240px;
+        max-width: 1100px;
+        background: #000000;
+        color:#0f172a;
+        position: relative;
+      }
+      body::before {
+        content: '';
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background-image:
+          radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%),
+          radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%),
+          radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%);
+        pointer-events: none; z-index: 0;
+      }
+      body::after {
+        content: '';
+        position: fixed; top: -10%; right: 15%; width: 600px; height: 600px;
+        background-image:
+          radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%),
+          radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%),
+          radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%),
+          radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%);
+        transform: rotate(-15deg);
+        pointer-events: none; z-index: 0;
+      }
+      body > * { position: relative; z-index: 1; }
+      h1 { margin: 0 0 16px; color: #ffffff; text-shadow: 0 4px 12px rgba(255,0,0,0.6), 0 2px 4px rgba(255,0,0,0.4); }
+      .toolbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+      input { padding: 8px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; table-layout: auto; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: middle; overflow: hidden; }
+      th { background: #f6f6f6; }
+      tbody tr:nth-child(even) { background: #fafafa; }
+      .muted { color: #666; font-size: 12px; }
+      .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f1f1; display: inline-block; }
+      .code { font-family: 'Courier New', monospace; font-weight: bold; color: #0b5bd3; font-size: 12px; }
+      input, select { width: 100%; box-sizing: border-box; padding: 6px 8px; }
+      .stack { display: grid; grid-template-columns: 1fr; gap: 6px; }
+      tr.done-highlight { background: #e6ffed !important; }
+      /* Buttons */
+      .btn { padding: 6px 10px; border:1px solid #e5e7eb; background:#fff; color:#0f172a; border-radius:8px; cursor:pointer; transition: background .15s, box-shadow .15s, transform .02s; }
+      .btn:hover { background:#f3f4f6; }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background:#0b5bd3; color:#fff; border-color:#0b5bd3; }
+      .btn.ghost { background:#fff; color:#334155; border-color:#cbd5e1; }
+      .btn.success { background:#16a34a; color:#fff; border-color:#16a34a; }
+      .btn[disabled] { opacity:.6; cursor:not-allowed; }
+      .small { padding:4px 8px; font-size:12px; }
+      /* Utilities */
+      .nowrap { white-space: nowrap; }
+      /* Returns list */
+      .returns-list { list-style: none; padding: 0; margin: 4px 0 0; }
+      .returns-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      /* Panels */
+      .panel { background:#fff; border:2px solid #000; border-radius:10px; box-shadow: 0 4px 12px rgba(255,0,0,0.4); }
+      .toolbar.panel { padding:12px; }
+      /* Column widths for better layout */
+      .fu-table thead th { position: sticky; top: 0; z-index: 1; background:#f8fafc; box-shadow: inset 0 -1px 0 #e2e8f0; }
+      .fu-table tbody tr:hover { background:#f8fafc; }
+      .fu-table th:nth-child(1) { width: 14ch; }
+      .fu-table th:nth-child(2) { width: 16ch; }
+      .fu-table th:nth-child(3) { width: 22ch; }
+      .fu-table th:nth-child(4) { width: 22ch; }
+      .fu-table th:nth-child(5) { width: 14ch; }
+      .fu-table th:nth-child(6) { width: 10ch; }
+      .fu-table th:nth-child(7) { width: 14ch; }
+      .fu-table th:nth-child(8) { width: 16ch; }
+      .fu-table th:nth-child(9) { width: 12ch; }
+      .fu-table th:nth-child(10) { width: 14ch; }
+      .fu-table th:nth-child(11) { width: 30ch; }
+      .fu-table th:nth-child(12) { width: 16ch; }
+      /* Badges */
+      .tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; }
+      .tag.service { background:#e0f2fe; border-color:#bae6fd; color:#075985; }
+      .tag.build { background:#e8f5e9; border-color:#cdeccd; color:#14532d; }
+      /* Responsive: hide less important cols on small screens */
+      @media (max-width: 900px) {
+        .fu-table th:nth-child(3), .fu-table td:nth-child(3),
+        .fu-table th:nth-child(5), .fu-table td:nth-child(5) { display:none; }
+      }
+      /* Sidebar */
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+      @media (max-width: 900px) { .toolbar { grid-template-columns: 1fr; } }
+      /* Top tabs */
+      .top-tabs { display:flex; gap:6px; margin: 12px 0; }
+      .top-tabs .tab { padding:8px 12px; border:1px solid #e6e6e6; background:#fff; border-radius:6px; cursor:pointer; }
+      .top-tabs .tab.active { background:#eaf1ff; border-color:#b7ccf3; }
+
+      /* Modal for editing issue before raising to Technical */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15,23,42,0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+      }
+      .modal {
+        background: #ffffff;
+        padding: 16px;
+        border-radius: 10px;
+        max-width: 480px;
+        width: 100%;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        border: 2px solid #000;
+      }
+      .modal h2 {
+        margin-top: 0;
+        margin-bottom: 8px;
+      }
+      .modal textarea {
+        width: 100%;
+        min-height: 80px;
+        box-sizing: border-box;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">VA Platform</a>
+      <a href="pc-breakdown-history.html">VA Records</a>
+      <a href="bundle-presets.html">Bundle Presets</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin/admin-account.html">Admin Accounts</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Account</h2>
+      <a href="#" id="logout-link" class="logout-btn" style="border-color: rgba(255, 99, 99, 0.4); color: #ff6b6b;">Log out</a>
+    </aside>
+    <script>
+      // Sidebar highlight + permission filter + route guard
+      function getCurrentUser() {
+        try {
+          const cu = JSON.parse(sessionStorage.getItem('currentUser')||'null');
+          if (cu) return cu;
+          const au = JSON.parse(sessionStorage.getItem('adminUser')||'null');
+          if (au) return { username: au.username || 'admin', role: 'admin', permissions: {} };
+          return null;
+        } catch { return null; }
+      }
+      function hasKey(perms, path) { return path.split('.').reduce((acc,k)=> (acc && acc[k]!=null)? acc[k] : undefined, perms) === true; }
+      function isAllowed(href, user) {
+        if (!user) return false;
+        if ((user.role||'') === 'admin') return true;
+        const p = user.permissions || {};
+        const map = {
+          'index.html': ['va.inventory','sales.inventory','techArea.inventory'],
+          'pc-build-tracker.html': ['va.pcBuild','sales.pcBuild'],
+          'follow-up.html': ['va.followup','sales.followup'],
+          'service-tracker.html': ['va.serviceTracker','techArea.serviceTracker'],
+          'service-history.html': ['va.serviceHistory'],
+'build-history.html': ['va.buildHistory','sales.buildHistory'],
+          'pc-breakdown.html': ['techArea.pcBreakdown'],
+          'pc-breakdown-history.html': ['techArea.pcBreakdownHistory'],
+          'bundle-presets.html': ['sales.bundlePresets'],
+          'technical-area.html': ['techArea.technicalArea'],
+          'technician-logs.html': ['techArea.technicianLogs'],
+          'cashier.html': ['sales.cashier']
+        };
+        if (href.startsWith('admin/')) return user.role === 'admin';
+        const file = href.split('/').pop();
+        const keys = map[file] || [];
+        if (keys.length === 0) return true;
+        return keys.some(k => hasKey(p, k));
+      }
+      function filterSidebarAndGuard() {
+        const user = getCurrentUser();
+        if (!user) { window.location.href = 'login.html'; return; }
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+          if (!isAllowed(href, user)) a.style.display = 'none';
+        });
+        const adminHeader = Array.from(document.querySelectorAll('.sidebar h2')).find(h=>/Admin/i.test(h.textContent||''));
+        const hasVisibleAdminLink = Array.from(document.querySelectorAll('.sidebar a[href^="admin/"]')).some(a => a.style.display !== 'none');
+        if (adminHeader && !hasVisibleAdminLink) adminHeader.style.display = 'none';
+        const cur = location.pathname.split('/').pop();
+        if (!isAllowed(cur, user)) {
+          const firstAllowed = Array.from(document.querySelectorAll('.sidebar a')).map(a=>a.getAttribute('href')||'').find(h=>isAllowed(h,user));
+          window.location.href = firstAllowed || 'login.html?reason=no_access';
+        }
+      }
+      document.addEventListener('DOMContentLoaded', filterSidebarAndGuard);
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        const btn = document.getElementById('logout-link');
+        if (!btn) return;
+        btn.addEventListener('click', function(ev){
+          ev.preventDefault();
+          try { sessionStorage.removeItem('currentUser'); localStorage.removeItem('currentUser'); } catch (e) {}
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+
+    <h1>Follow Up</h1>
+
+    <div class="top-tabs">
+      <button class="tab active" data-tab="builds">PC Builds</button>
+      <button class="tab" data-tab="service">Service</button>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search by client, build, phone, or type" />
+      <div style="display:flex; align-items:center; gap:12px; justify-content:flex-end;">
+        <label class="muted" style="display:flex; align-items:center; gap:6px;">
+          <input id="showDone" type="checkbox" /> Show completed
+        </label>
+        <span class="muted" id="count">0 records</span>
+      </div>
+    </div>
+    </div>
+
+    <table class="fu-table panel">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Build/Device</th>
+          <th>Issue</th>
+          <th>Result</th>
+          <th>Phone</th>
+          <th>Type</th>
+          <th>Technician</th>
+          <th>Last Follow-up</th>
+          <th>24h FU</th>
+          <th>1 Week FU</th>
+          <th>Returns</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <div id="status" class="muted" style="margin-top: 8px; min-height: 20px;"></div>
+
+    <!-- Modal to rewrite issue before sending to Technical Area -->
+    <div id="issue-modal-backdrop" class="modal-backdrop">
+      <div class="modal">
+        <h2>Edit issue for technician</h2>
+        <p class="muted">Update how the issue will appear in the Technical Area.</p>
+        <textarea id="issue-modal-text"></textarea>
+        <div class="modal-actions">
+          <button id="issue-modal-cancel" class="btn small ghost" type="button">Cancel</button>
+          <button id="issue-modal-confirm" class="btn small primary" type="button">Send to Technical</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, onValue, update, remove, push, set } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      const tbody = document.getElementById('tbody');
+      const countEl = document.getElementById('count');
+      const statusEl = document.getElementById('status');
+      const searchEl = document.getElementById('search');
+      const showDoneEl = document.getElementById('showDone');
+      const tabs = document.querySelectorAll('.top-tabs .tab');
+      const issueModalBackdrop = document.getElementById('issue-modal-backdrop');
+      const issueModalText = document.getElementById('issue-modal-text');
+      const issueModalCancel = document.getElementById('issue-modal-cancel');
+      const issueModalConfirm = document.getElementById('issue-modal-confirm');
+      let currentTab = 'builds';
+      let currentRaiseId = null;
+      tabs.forEach(btn => btn.addEventListener('click', () => {
+        tabs.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab || 'service';
+        render();
+      }));
+
+      function setStatus(msg, kind = 'muted') { statusEl.className = kind; statusEl.textContent = msg || ''; }
+      function fmtDate(ts) { try { return ts ? new Date(ts).toLocaleString() : '-'; } catch { return '-'; } }
+
+      const fuRef = ref(db, 'follow_ups');
+      let cache = {};
+
+      function counts() {
+        const values = Object.values(cache||{});
+        let b=0,s=0; for (const r of values){ const k=(r.kind||'').toString(); if (k==='PC Build') b++; else if (k==='Service') s++; }
+        return { builds:b, service:s };
+      }
+
+      function openIssueModal(id, defaultText) {
+        currentRaiseId = id;
+        if (issueModalText) issueModalText.value = (defaultText || '').toString();
+        if (issueModalBackdrop) issueModalBackdrop.style.display = 'flex';
+      }
+
+      function closeIssueModal() {
+        currentRaiseId = null;
+        if (issueModalBackdrop) issueModalBackdrop.style.display = 'none';
+      }
+
+      if (issueModalCancel) {
+        issueModalCancel.addEventListener('click', () => {
+          closeIssueModal();
+        });
+      }
+      if (issueModalBackdrop) {
+        issueModalBackdrop.addEventListener('click', (e) => {
+          if (e.target === issueModalBackdrop) {
+            closeIssueModal();
+          }
+        });
+      }
+      if (issueModalConfirm) {
+        issueModalConfirm.addEventListener('click', async () => {
+          if (!currentRaiseId) return;
+          const id = currentRaiseId;
+          const rec = cache[id] || {};
+          if (rec.raisedToTech) { setStatus('Already raised to technician.', 'muted'); closeIssueModal(); return; }
+          const now = Date.now();
+          try {
+            const ticketRef = push(ref(db, 'pc_service_tickets'));
+            const device = (rec.buildName || rec.device || '').toString();
+            const updatedIssue = (issueModalText?.value || '').toString();
+            const payload = {
+              ticketCode: `FU-${now}`,
+              clientName: (rec.clientName || '').toString(),
+              phone: (rec.phone || '').toString(),
+              device,
+              serial: '',
+              issue: updatedIssue,
+              priority: 'Normal',
+              status: 'New',
+              technician: (rec.technicianName || '').toString(),
+              underWarranty: false,
+              cashierConfirmed: true,
+              source: 'follow_up',
+              sourceFollowUpId: id,
+              createdAt: now,
+              updatedAt: now,
+              logs: {
+                initial: { message: 'Raised from follow-up.', at: now }
+              }
+            };
+            await set(ticketRef, payload);
+            await update(ref(db, `follow_ups/${id}`), { raisedToTech: true, raisedTicketId: ticketRef.key, updatedAt: now });
+            setStatus('Issue raised to Technical Area.', 'success');
+            closeIssueModal();
+          } catch (err) {
+            setStatus(`Failed to raise: ${err.message}`, 'error');
+          }
+        });
+      }
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const entriesAll = Object.entries(cache)
+          .sort((a,b) => (b[1].lastFollowUpAt||b[1].createdAt||0) - (a[1].lastFollowUpAt||a[1].createdAt||0));
+        // filter by tab (kind)
+        const byTab = entriesAll.filter(([_, r]) => {
+          const kind = (r.kind||'').toString();
+          return currentTab === 'builds' ? (kind === 'PC Build') : (kind === 'Service');
+        });
+        const entries = showDoneEl.checked ? byTab : byTab.filter(([_, r]) => !r.done);
+        tbody.innerHTML = '';
+        let visible = 0;
+        for (const [id, rec] of entries) {
+          const hay = `${rec.clientName||''} ${rec.buildName||rec.device||''} ${rec.issue||''} ${rec.result||''} ${rec.replacementItem||''} ${rec.replacementSerial||''} ${rec.phone||''} ${rec.kind||''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          visible++;
+
+          const tr = document.createElement('tr');
+          tr.dataset.id = id;
+          if (rec.done) tr.classList.add('done-highlight');
+          const raisedHtml = rec.raisedToTech
+            ? `<button class=\"btn small\" disabled>Raised to technician</button>`
+            : `<button class=\"btn small ghost raiseTech\">Raise to technician</button>`;
+          const actions = rec.done
+            ? `<button class=\"btn small\" disabled>Followed up</button>
+               <button class=\"btn small success\" disabled>Done</button>
+               ${raisedHtml}`
+            : `<button class=\"btn small primary log\">Follow up now</button>
+               <button class=\"btn small ghost done\">Mark done</button>
+               ${raisedHtml}`;
+          const resultSel = `
+            <div class="stack">
+              <select class="result" ${rec.done?'disabled':''}>
+                <option value="">Select result</option>
+                <option value="Fix" ${(rec.result||'')==='Fix'?'selected':''}>Fix</option>
+                <option value="Not Fix" ${(rec.result||'')==='Not Fix'?'selected':''}>Not Fix</option>
+                <option value="Has Issue" ${(rec.result||'')==='Has Issue'?'selected':''}>Has Issue</option>
+                <option value="Item Replacement" ${(rec.result||'')==='Item Replacement'?'selected':''}>Item Replacement</option>
+              </select>
+              ${((rec.result||'')==='Item Replacement') ? `
+                <input type="text" class="replacementItem" placeholder="Replacement item" value="${(rec.replacementItem||'').toString().replace(/\"/g,'&quot;')}" ${rec.done?'disabled':''} />
+                <input type="text" class="replacementSerial" placeholder="Serial of item" value="${(rec.replacementSerial||'').toString().replace(/\"/g,'&quot;')}" ${rec.done?'disabled':''} />
+                <input type="number" class="replacementCost" min="0" step="0.01" placeholder="Cost" value="${Number(rec.replacementCost||0)}" ${rec.done?'disabled':''} />
+              ` : ''}
+            </div>`;
+          const returnItems = Object.values(rec.returns || {}).map(r => ({ at: r.at, reason: (r.reason||'').toString() }));
+          const isService = ((rec.kind||'') === 'Service');
+          const canLogReturn = isService && !rec.done;
+          const fu24At = rec.followUp24hAt;
+          const fu1wAt = rec.followUp1wAt;
+          const fu24Cell = isService ? (fu24At ? `<span class=\"badge nowrap\">${fmtDate(fu24At)}</span>` : (!rec.done ? `<button class=\"btn small ghost log24h\">Log 24h</button>` : '—')) : '—';
+          const fu1wCell = isService ? (fu1wAt ? `<span class=\"badge nowrap\">${fmtDate(fu1wAt)}</span>` : (!rec.done ? `<button class=\"btn small ghost log1w\">Log 1w</button>` : '—')) : '—';
+          const returnListHtml = returnItems.length ? (`<ul class=\"returns-list muted\">` + returnItems.sort((a,b)=> (a.at||0)-(b.at||0)).map(r => `<li>${fmtDate(r.at)}${r.reason?` — ${r.reason}`:''}</li>`).join('') + `</ul>`) : '';
+          tr.innerHTML = `
+            <td>${(rec.clientName||'—').toString()}</td>
+            <td>${(rec.buildName||rec.device||'—').toString()}</td>
+            <td>${(rec.issue||'—').toString()}</td>
+            <td>${resultSel}</td>
+            <td>${(rec.phone||'—').toString()}</td>
+            <td>${isService ? '<span class=\'tag service\'>Service</span>' : '<span class=\'tag build\'>PC Build</span>'}</td>
+            <td>${(rec.technicianName||'—').toString()}</td>
+            <td>${fmtDate(rec.lastFollowUpAt)}</td>
+            <td>${fu24Cell}</td>
+            <td>${fu1wCell}</td>
+            <td>
+              <div><strong>${returnItems.length}</strong> time(s)</div>
+              ${returnListHtml}
+              ${canLogReturn ? `<button class=\"btn small ghost return\">Log return</button>` : ''}
+            </td>
+            <td>${actions}</td>`;
+          tbody.appendChild(tr);
+        }
+        // update counts and label
+        const c = counts();
+        const tabBuilds = document.querySelector('.top-tabs .tab[data-tab="builds"]');
+        const tabService = document.querySelector('.top-tabs .tab[data-tab="service"]');
+        if (tabBuilds) tabBuilds.textContent = `PC Builds (${c.builds})`;
+        if (tabService) tabService.textContent = `Service (${c.service})`;
+        countEl.textContent = `${visible} / ${byTab.length} records`;
+      }
+
+      onValue(fuRef, (snap) => { cache = snap.val() || {}; render(); }, (err) => setStatus(`Realtime error: ${err.message}`, 'error'));
+      searchEl.addEventListener('input', render);
+      showDoneEl.addEventListener('change', render);
+
+      tbody.addEventListener('click', async (e) => {
+        const t = e.target; if (!(t instanceof HTMLElement)) return;
+        const tr = t.closest('tr'); if (!tr) return; const id = tr.dataset.id; if (!id) return;
+        if (t.classList.contains('log')) {
+          try {
+            await update(ref(db, `follow_ups/${id}`), { lastFollowUpAt: Date.now(), updatedAt: Date.now() });
+            setStatus('Logged follow-up time.', 'success');
+          } catch (err) { setStatus(`Failed to log: ${err.message}`, 'error'); }
+          return;
+        }
+        if (t.classList.contains('return')) {
+          try {
+            const reason = prompt('Reason for customer comeback?');
+            if (reason === null) return; // cancelled
+            const keyRef = push(ref(db, `follow_ups/${id}/returns`));
+            await set(keyRef, { at: Date.now(), reason: (reason||'').toString().trim() });
+            await update(ref(db, `follow_ups/${id}`), { updatedAt: Date.now() });
+            setStatus('Logged return visit.', 'success');
+          } catch (err) { setStatus(`Failed to log return: ${err.message}`, 'error'); }
+          return;
+        }
+        if (t.classList.contains('log24h')) {
+          try {
+            await update(ref(db, `follow_ups/${id}`), { followUp24hAt: Date.now(), updatedAt: Date.now() });
+            setStatus('Logged 24h follow-up.', 'success');
+          } catch (err) { setStatus(`Failed to log 24h: ${err.message}`, 'error'); }
+          return;
+        }
+        if (t.classList.contains('log1w')) {
+          try {
+            await update(ref(db, `follow_ups/${id}`), { followUp1wAt: Date.now(), updatedAt: Date.now() });
+            setStatus('Logged 1-week follow-up.', 'success');
+          } catch (err) { setStatus(`Failed to log 1-week: ${err.message}`, 'error'); }
+          return;
+        }
+        if (t.classList.contains('raiseTech')) {
+          const rec = cache[id] || {};
+          if (rec.raisedToTech) { setStatus('Already raised to technician.', 'muted'); return; }
+          if ((rec.result || '') !== 'Has Issue') {
+            setStatus('Set result to "Has Issue" before raising to Technical.', 'error');
+            return;
+          }
+          openIssueModal(id, rec.issue || '');
+          return;
+        }
+        if (t.classList.contains('done')) {
+          // immediate visual feedback
+          tr.classList.add('done-highlight');
+          try {
+            await update(ref(db, `follow_ups/${id}`), { done: true, doneAt: Date.now(), updatedAt: Date.now() });
+            setStatus('Marked as done.', 'success');
+          } catch (err) { setStatus(`Failed to mark done: ${err.message}`, 'error'); }
+          return;
+        }
+      });
+
+      // Save result and extra fields on change
+      tbody.addEventListener('change', async (e) => {
+        const t = e.target; if (!(t instanceof HTMLElement)) return;
+        const tr = t.closest('tr'); if (!tr) return; const id = tr.dataset.id; if (!id) return;
+        try {
+          if (t.classList.contains('result')) {
+            const val = (t.value||'').toString();
+            const payload = { result: val, updatedAt: Date.now() };
+            if (val !== 'Item Replacement') { payload.replacementItem = ''; payload.replacementCost = 0; }
+            await update(ref(db, `follow_ups/${id}`), payload);
+            render(); // re-render to show/hide extra fields
+          }
+          if (t.classList.contains('replacementItem')) {
+            await update(ref(db, `follow_ups/${id}`), { replacementItem: (t.value||'').toString(), updatedAt: Date.now() });
+          }
+          if (t.classList.contains('replacementSerial')) {
+            await update(ref(db, `follow_ups/${id}`), { replacementSerial: (t.value||'').toString(), updatedAt: Date.now() });
+          }
+          if (t.classList.contains('replacementCost')) {
+            const n = Number(t.value || 0);
+            await update(ref(db, `follow_ups/${id}`), { replacementCost: isNaN(n)?0:n, updatedAt: Date.now() });
+          }
+          setStatus('Saved.', 'success');
+        } catch (err) { setStatus(`Failed to save: ${err.message}`, 'error'); }
+      });
+    </script>
+  </body>
+</html>

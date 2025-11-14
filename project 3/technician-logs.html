@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Technician Logs</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        margin: 24px 24px 24px 240px;
+        max-width: 1200px;
+        background: #000000;
+        color:#0f172a;
+        position: relative;
+      }
+      body::before { content: ''; position: fixed; top:0;left:0;right:0;bottom:0; background-image: radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%), radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%), radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%); pointer-events:none; z-index:0; }
+      body::after { content: ''; position: fixed; top:-10%; right:15%; width:600px; height:600px; background-image: radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%), radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%), radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%), radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%); transform: rotate(-15deg); pointer-events:none; z-index:0; }
+      body > * { position: relative; z-index: 1; }
+      h1 { margin: 0 0 16px; color: #ffffff; font-weight: 800; letter-spacing: .5px; position: relative; z-index: 2; text-shadow: 0 4px 12px rgba(255,0,0,0.7), 0 0 0.5px rgba(0,0,0,0.6), 0 2px 4px rgba(255,0,0,0.5); }
+      h2 { color: #ffffff; font-weight: 800; letter-spacing: .3px; text-shadow: 0 3px 10px rgba(255,0,0,0.6), 0 1px 2px rgba(255,0,0,0.4); }
+      .toolbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 16px; }
+      input, select { padding: 8px; }
+      button { padding: 8px 12px; cursor: pointer; }
+      .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px; }
+      .stat-card { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 16px; }
+      .stat-card h3 { margin: 0 0 12px; font-size: 16px; color: #495057; }
+      .stat-number { font-size: 32px; font-weight: bold; color: #0b5bd3; margin-bottom: 4px; }
+      .stat-label { color: #6c757d; font-size: 14px; }
+      .logs-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+      .logs-table th, .logs-table td { border: 1px solid #ddd; padding: 12px 8px; text-align: left; }
+      .logs-table th { background: #f6f6f6; font-weight: 600; }
+      .logs-table tbody tr:nth-child(even) { background: #fafafa; }
+      .logs-table tbody tr:hover { background: #f0f8ff; }
+      .center { text-align: center; }
+      .right { text-align: right; }
+      .muted { color: #666; font-size: 12px; }
+      .badge { padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+      .badge.pc-build { background: #e3f2fd; color: #1565c0; }
+      .badge.service { background: #e8f5e9; color: #2e7d32; }
+      .summary-row { background: #fff3e0 !important; font-weight: 600; }
+      .month-header { background: #e1f5fe !important; font-weight: bold; }
+      #status { margin-top: 8px; min-height: 20px; }
+      .error { color: #b00020; }
+      .success { color: #0a7b34; }
+      .date-range { display: flex; gap: 8px; align-items: center; }
+      .date-range label { font-size: 14px; color: #ffffff; font-weight: 700; letter-spacing: .2px; text-shadow: 0 2px 6px rgba(255,0,0,0.5), 0 0 1px rgba(0,0,0,0.6); }
+      /* Sidebar */
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">VA Platform</a>
+      <a href="pc-breakdown-history.html">VA Records</a>
+      <a href="bundle-presets.html">Bundle Presets</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin/admin-account.html">Admin Accounts</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Account</h2>
+      <a href="#" id="logout-link" class="logout-btn" style="border-color: rgba(255, 99, 99, 0.4); color: #ff6b6b;">Log out</a>
+    </aside>
+    <script>
+      // Sidebar highlight + permission-based filter + route guard + logout handler
+      function getCurrentUser() {
+        try {
+          const cu = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+          if (cu) return cu;
+          const au = JSON.parse(sessionStorage.getItem('adminUser') || 'null');
+          if (au) return { username: au.username || 'admin', role: 'admin', permissions: {} };
+          return null;
+        } catch {
+          return null;
+        }
+      }
+
+      function hasKey(perms, path) {
+        return path.split('.').reduce((acc, k) => (acc && acc[k] != null) ? acc[k] : undefined, perms) === true;
+      }
+
+      function isAllowed(href, user) {
+        if (!user) return false;
+        if ((user.role || '') === 'admin') return true;
+        const p = user.permissions || {};
+        const map = {
+          'index.html': ['va.inventory', 'sales.inventory', 'techArea.inventory'],
+          'pc-build-tracker.html': ['va.pcBuild', 'sales.pcBuild'],
+          'follow-up.html': ['va.followup', 'sales.followup'],
+          'service-tracker.html': ['va.serviceTracker', 'techArea.serviceTracker'],
+          'service-history.html': ['va.serviceHistory'],
+          'build-history.html': ['va.buildHistory', 'sales.buildHistory'],
+          'pc-breakdown.html': ['techArea.pcBreakdown'],
+          'pc-breakdown-history.html': ['techArea.pcBreakdownHistory'],
+          'bundle-presets.html': ['sales.bundlePresets'],
+          'technical-area.html': ['techArea.technicalArea'],
+          'technician-logs.html': ['techArea.technicianLogs'],
+          'cashier.html': ['sales.cashier']
+        };
+        if (href.startsWith('admin/')) return user.role === 'admin';
+        const file = href.split('/').pop();
+        const keys = map[file] || [];
+        if (keys.length === 0) return true;
+        return keys.some(k => hasKey(p, k));
+      }
+
+      function filterSidebarAndGuard() {
+        const user = getCurrentUser();
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+          if (!isAllowed(href, user)) a.style.display = 'none';
+        });
+
+        const adminHeader = Array.from(document.querySelectorAll('.sidebar h2')).find(h => /Admin/i.test(h.textContent || ''));
+        const hasVisibleAdminLink = Array.from(document.querySelectorAll('.sidebar a[href^="admin/"]')).some(a => a.style.display !== 'none');
+        if (adminHeader && !hasVisibleAdminLink) adminHeader.style.display = 'none';
+
+        const cur = location.pathname.split('/').pop();
+        if (!isAllowed(cur, user)) {
+          const firstAllowed = Array.from(document.querySelectorAll('.sidebar a'))
+            .map(a => a.getAttribute('href') || '')
+            .find(h => isAllowed(h, user));
+          window.location.href = firstAllowed || 'login.html?reason=no_access';
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        filterSidebarAndGuard();
+        const btn = document.getElementById('logout-link');
+        if (!btn) return;
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          try {
+            sessionStorage.removeItem('currentUser');
+            localStorage.removeItem('currentUser');
+          } catch (e) {}
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+
+    <h1>Technician Logs</h1>
+
+    <div class="toolbar">
+      <div class="date-range">
+        <label>From:</label>
+        <input type="date" id="date-from" />
+        <label>To:</label>
+        <input type="date" id="date-to" />
+      </div>
+      <select id="technician-filter">
+        <option value="">All Technicians</option>
+      </select>
+      <button id="refresh-btn">Refresh</button>
+    </div>
+
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <h3>Total PC Builds</h3>
+        <div class="stat-number" id="total-builds">0</div>
+        <div class="stat-label">Completed in period</div>
+      </div>
+      <div class="stat-card">
+        <h3>Total Services</h3>
+        <div class="stat-number" id="total-services">0</div>
+        <div class="stat-label">Completed in period</div>
+      </div>
+      <div class="stat-card">
+        <h3>Active Technicians</h3>
+        <div class="stat-number" id="active-techs">0</div>
+        <div class="stat-label">With completed tasks</div>
+      </div>
+      <div class="stat-card">
+        <h3>Avg per Day</h3>
+        <div class="stat-number" id="avg-per-day">0</div>
+        <div class="stat-label">Tasks completed</div>
+      </div>
+    </div>
+
+    <table class="logs-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Technician</th>
+          <th class="center">PC Builds</th>
+          <th class="center">Services</th>
+          <th class="center">Total</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="logs-tbody"></tbody>
+    </table>
+
+    <h2 style="margin-top:24px;">Per-Technician Totals (in period)</h2>
+    <table class="logs-table" id="tech-totals">
+      <thead>
+        <tr>
+          <th>Technician</th>
+          <th class="center">PC Builds</th>
+          <th class="center">Services</th>
+          <th class="center">Total</th>
+        </tr>
+      </thead>
+      <tbody id="tech-totals-body"></tbody>
+    </table>
+
+    <div id="status" class="muted"></div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      const dateFromEl = document.getElementById('date-from');
+      const dateToEl = document.getElementById('date-to');
+      const techFilterEl = document.getElementById('technician-filter');
+      const refreshBtn = document.getElementById('refresh-btn');
+      const tbodyEl = document.getElementById('logs-tbody');
+      const statusEl = document.getElementById('status');
+      
+      const totalBuildsEl = document.getElementById('total-builds');
+      const totalServicesEl = document.getElementById('total-services');
+      const activeTechsEl = document.getElementById('active-techs');
+      const avgPerDayEl = document.getElementById('avg-per-day');
+      const techTotalsBodyEl = document.getElementById('tech-totals-body');
+
+      let buildsHistoryCache = {};
+      let serviceHistoryCache = {};
+      let allTechnicians = new Set();
+
+      // Set default date range (last 30 days)
+      const today = new Date();
+      const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+      dateFromEl.value = thirtyDaysAgo.toISOString().split('T')[0];
+      dateToEl.value = today.toISOString().split('T')[0];
+
+      function fmtDate(ts) { 
+        try { 
+          return ts ? new Date(ts).toLocaleDateString() : '-'; 
+        } catch { 
+          return '-'; 
+        } 
+      }
+
+      function setStatus(msg, kind = 'muted') { 
+        statusEl.className = kind; 
+        statusEl.textContent = msg || ''; 
+      }
+
+      function updateTechnicianFilter() {
+        const currentValue = techFilterEl.value;
+        const techs = Array.from(allTechnicians).sort();
+        
+        techFilterEl.innerHTML = '<option value="">All Technicians</option>';
+        techs.forEach(tech => {
+          const option = document.createElement('option');
+          option.value = tech;
+          option.textContent = tech;
+          if (tech === currentValue) option.selected = true;
+          techFilterEl.appendChild(option);
+        });
+      }
+
+      function processCompletionData() {
+        const fromDate = new Date(dateFromEl.value);
+        const toDate = new Date(dateToEl.value);
+        toDate.setHours(23, 59, 59, 999); // End of day
+        
+        const selectedTech = techFilterEl.value;
+        const dailyLogs = new Map(); // date -> { tech -> { builds: count, services: count } }
+
+        // Process PC Builds History
+        Object.values(buildsHistoryCache).forEach(build => {
+          const completedAt = build.completedAt || build.pickupAt;
+          if (!completedAt) return;
+          
+          const completedDate = new Date(completedAt);
+          if (completedDate < fromDate || completedDate > toDate) return;
+          
+          const tech = (build.technician || build.builtBy || '').toString().trim();
+          if (!tech || (selectedTech && tech !== selectedTech)) return;
+          
+          allTechnicians.add(tech);
+          const dateKey = completedDate.toISOString().split('T')[0];
+          
+          if (!dailyLogs.has(dateKey)) dailyLogs.set(dateKey, new Map());
+          if (!dailyLogs.get(dateKey).has(tech)) {
+            dailyLogs.get(dateKey).set(tech, { builds: 0, services: 0 });
+          }
+          dailyLogs.get(dateKey).get(tech).builds++;
+        });
+
+        // Process Service History
+        Object.values(serviceHistoryCache).forEach(service => {
+          const completedAt = service.pickupAt || service.completedAt;
+          if (!completedAt) return;
+          
+          const completedDate = new Date(completedAt);
+          if (completedDate < fromDate || completedDate > toDate) return;
+          
+          const tech = (service.technician || '').toString().trim();
+          if (!tech || (selectedTech && tech !== selectedTech)) return;
+          
+          allTechnicians.add(tech);
+          const dateKey = completedDate.toISOString().split('T')[0];
+          
+          if (!dailyLogs.has(dateKey)) dailyLogs.set(dateKey, new Map());
+          if (!dailyLogs.get(dateKey).has(tech)) {
+            dailyLogs.get(dateKey).set(tech, { builds: 0, services: 0 });
+          }
+          dailyLogs.get(dateKey).get(tech).services++;
+        });
+
+        return dailyLogs;
+      }
+
+      function calculateStats(dailyLogs) {
+        let totalBuilds = 0, totalServices = 0;
+        const activeTechs = new Set();
+        const perTech = new Map(); // tech -> { builds, services }
+        
+        dailyLogs.forEach(dayData => {
+          dayData.forEach((counts, tech) => {
+            totalBuilds += counts.builds;
+            totalServices += counts.services;
+            if (counts.builds > 0 || counts.services > 0) {
+              activeTechs.add(tech);
+            }
+            if (!perTech.has(tech)) perTech.set(tech, { builds: 0, services: 0 });
+            const t = perTech.get(tech);
+            t.builds += counts.builds;
+            t.services += counts.services;
+          });
+        });
+
+        const totalTasks = totalBuilds + totalServices;
+        const dayCount = Math.max(1, Math.ceil((new Date(dateToEl.value) - new Date(dateFromEl.value)) / (24 * 60 * 60 * 1000)) + 1);
+        const avgPerDay = Math.round(totalTasks / dayCount * 10) / 10;
+
+        return { totalBuilds, totalServices, activeTechs: activeTechs.size, avgPerDay, perTech };
+      }
+
+      function renderLogs() {
+        setStatus('Processing data...');
+        
+        const dailyLogs = processCompletionData();
+        const stats = calculateStats(dailyLogs);
+        
+        // Update stats
+        totalBuildsEl.textContent = stats.totalBuilds;
+        totalServicesEl.textContent = stats.totalServices;
+        activeTechsEl.textContent = stats.activeTechs;
+        avgPerDayEl.textContent = stats.avgPerDay;
+
+        // Fill per-technician totals table
+        techTotalsBodyEl.innerHTML = '';
+        const techRows = Array.from(stats.perTech.entries()).sort((a,b)=> a[0].localeCompare(b[0]));
+        techRows.forEach(([tech, counts]) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${tech || '-'}</strong></td>
+            <td class="center">${counts.builds}</td>
+            <td class="center">${counts.services}</td>
+            <td class="center"><strong>${counts.builds + counts.services}</strong></td>
+          `;
+          techTotalsBodyEl.appendChild(tr);
+        });
+        if (!techRows.length) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td colspan="4" class="muted">No technician activity in this period.</td>`;
+          techTotalsBodyEl.appendChild(tr);
+        }
+
+        // Sort dates and flatten for table display
+        const sortedDates = Array.from(dailyLogs.keys()).sort().reverse(); // Newest first
+        const tableRows = [];
+        
+        // Group by month for better organization
+        const monthGroups = new Map();
+        
+        sortedDates.forEach(date => {
+          const monthKey = date.substring(0, 7); // YYYY-MM
+          if (!monthGroups.has(monthKey)) {
+            monthGroups.set(monthKey, []);
+          }
+          
+          const dayData = dailyLogs.get(date);
+          const techs = Array.from(dayData.keys()).sort();
+          
+          techs.forEach(tech => {
+            const counts = dayData.get(tech);
+            monthGroups.get(monthKey).push({
+              date,
+              tech,
+              builds: counts.builds,
+              services: counts.services,
+              total: counts.builds + counts.services
+            });
+          });
+        });
+
+        tbodyEl.innerHTML = '';
+        
+        // Render grouped by month
+        const sortedMonths = Array.from(monthGroups.keys()).sort().reverse();
+        let grandTotalBuilds = 0, grandTotalServices = 0;
+        
+        sortedMonths.forEach(month => {
+          // Month header
+          const monthName = new Date(month + '-01').toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long' 
+          });
+          
+          let monthBuilds = 0, monthServices = 0;
+          monthGroups.get(month).forEach(row => {
+            monthBuilds += row.builds;
+            monthServices += row.services;
+          });
+          
+          const monthHeaderRow = document.createElement('tr');
+          monthHeaderRow.className = 'month-header';
+          monthHeaderRow.innerHTML = `
+            <td colspan="6">
+              <strong>${monthName}</strong> 
+              <span class="muted">— ${monthBuilds + monthServices} tasks (${monthBuilds} builds, ${monthServices} services)</span>
+            </td>
+          `;
+          tbodyEl.appendChild(monthHeaderRow);
+          
+          // Daily rows for this month
+          monthGroups.get(month).forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${fmtDate(new Date(row.date).getTime())}</td>
+              <td><strong>${row.tech}</strong></td>
+              <td class="center">${row.builds > 0 ? `<span class="badge pc-build">${row.builds}</span>` : '0'}</td>
+              <td class="center">${row.services > 0 ? `<span class="badge service">${row.services}</span>` : '0'}</td>
+              <td class="center"><strong>${row.total}</strong></td>
+              <td class="muted">
+                ${row.builds > 0 ? `${row.builds} PC build${row.builds > 1 ? 's' : ''}` : ''}
+                ${row.builds > 0 && row.services > 0 ? ', ' : ''}
+                ${row.services > 0 ? `${row.services} service${row.services > 1 ? 's' : ''}` : ''}
+              </td>
+            `;
+            tbodyEl.appendChild(tr);
+          });
+          
+          grandTotalBuilds += monthBuilds;
+          grandTotalServices += monthServices;
+        });
+
+        // Grand total row
+        if (sortedMonths.length > 1) {
+          const totalRow = document.createElement('tr');
+          totalRow.className = 'summary-row';
+          totalRow.innerHTML = `
+            <td colspan="2"><strong>TOTAL</strong></td>
+            <td class="center"><strong>${grandTotalBuilds}</strong></td>
+            <td class="center"><strong>${grandTotalServices}</strong></td>
+            <td class="center"><strong>${grandTotalBuilds + grandTotalServices}</strong></td>
+            <td class="muted">Period summary</td>
+          `;
+          tbodyEl.appendChild(totalRow);
+        }
+
+        updateTechnicianFilter();
+        setStatus(`Showing ${sortedDates.length} days of data`, 'success');
+        setTimeout(() => setStatus(''), 3000);
+      }
+
+      // Event listeners
+      refreshBtn.addEventListener('click', renderLogs);
+      dateFromEl.addEventListener('change', renderLogs);
+      dateToEl.addEventListener('change', renderLogs);
+      techFilterEl.addEventListener('change', renderLogs);
+
+      // Firebase subscriptions
+      const buildsHistoryRef = ref(db, 'pc_builds_history');
+      const serviceHistoryRef = ref(db, 'pc_service_history');
+
+      onValue(buildsHistoryRef, (snap) => {
+        buildsHistoryCache = snap.val() || {};
+        renderLogs();
+      }, (err) => setStatus(`Error loading build history: ${err.message}`, 'error'));
+
+      onValue(serviceHistoryRef, (snap) => {
+        serviceHistoryCache = snap.val() || {};
+        renderLogs();
+      }, (err) => setStatus(`Error loading service history: ${err.message}`, 'error'));
+
+      window.addEventListener('unhandledrejection', (ev) => {
+        if (String(ev.reason?.code || '').includes('PERMISSION_DENIED')) {
+          setStatus('Permission denied. Check your Firebase Database rules.', 'error');
+        }
+      });
+    </script>
+  </body>
+</html>

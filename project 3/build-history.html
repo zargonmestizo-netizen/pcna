@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build History</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        margin: 24px 24px 24px 240px;
+        max-width: 1100px;
+        background: #000000;
+        color:#0f172a;
+        position: relative;
+      }
+      body::before { content: ''; position: fixed; top:0;left:0;right:0;bottom:0; background-image: radial-gradient(ellipse 800px 600px at 20% 30%, transparent 10%, rgba(255,255,255,0.08) 10%, rgba(255,255,255,0.08) 11%, transparent 11%, transparent 20%, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 21%, transparent 21%, transparent 30%, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 31%, transparent 31%, transparent 40%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 41%, transparent 41%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%), radial-gradient(ellipse 700px 700px at 75% 65%, transparent 15%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 16%, transparent 16%, transparent 25%, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.12) 26%, transparent 26%, transparent 35%, rgba(255,255,255,0.14) 35%, rgba(255,255,255,0.14) 36%, transparent 36%, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 46%, transparent 46%), radial-gradient(circle 500px at 50% 80%, transparent 20%, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 21%, transparent 21%, transparent 35%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.1) 36%, transparent 36%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 51%, transparent 51%); pointer-events:none; z-index:0; }
+      body::after { content: ''; position: fixed; top:-10%; right:15%; width:600px; height:600px; background-image: radial-gradient(circle, transparent 10%, rgba(255,255,255,0.06) 10%, rgba(255,255,255,0.06) 11%, transparent 11%), radial-gradient(circle, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 26%, transparent 26%), radial-gradient(circle, transparent 40%, rgba(255,255,255,0.07) 40%, rgba(255,255,255,0.07) 41%, transparent 41%), radial-gradient(circle, transparent 55%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.06) 56%, transparent 56%); transform: rotate(-15deg); pointer-events:none; z-index:0; }
+      body > * { position: relative; z-index: 1; }
+      h1 { margin: 0 0 16px; color: #ffffff; text-shadow: 0 4px 12px rgba(255,0,0,0.6), 0 2px 4px rgba(255,0,0,0.4); }
+      .toolbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; }
+      input { padding: 8px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; margin-top: 16px; }
+      .card { border: 1px solid #ddd; border-radius: 12px; padding: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); display: flex; flex-direction: column; gap: 8px; transition: box-shadow .2s ease, border-color .2s ease; }
+      .card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); border-color:#dfe6ee; }
+      .muted { color: #666; font-size: 12px; }
+      .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+      .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f1f1; }
+      .badge.stock-ok { background: #eafbea; border: 1px solid #c0e6c8; }
+      .badge.stock-low { background: #fff7e6; border: 1px solid #ffe1b3; }
+      .badge.stock-none { background: #fff1f0; border: 1px solid #f3c2be; }
+      .badge.kind-bundle { background: #e8f5e9; border: 1px solid #b7ebc6; color:#1b5e20; }
+      .badge.kind-custom { background: #fff7e6; border: 1px solid #ffe1b3; color:#b45309; }
+      .row { display: flex; align-items: center; gap: 8px; }
+      .row strong { width: 120px; font-size: 12px; color:#475569; text-transform: uppercase; letter-spacing:.02em; }
+      .row .fill { flex: 1; }
+      .type-line { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:4px; border-bottom:1px dashed #e5e7eb; }
+      .build-code { font-family: 'Courier New', monospace; font-weight: bold; color: #0b5bd3; font-size: 14px; }
+      button.small { padding: 4px 8px; font-size: 12px; border: 1px solid #e5e7eb; background: #fff; border-radius: 6px; cursor: pointer; }
+      button.small:hover { background: #f3f4f6; }
+      .status-line { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid #eef2f7; border-radius:8px; padding:6px 8px; }
+      .statuses { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; }
+      .over { color:#b00020; font-weight:700; }
+      @media (max-width: 640px){ .statuses { grid-template-columns: 1fr; } }
+      .logs { list-style: disc; margin: 4px 0 0 18px; padding: 0; }
+      .logs li { margin: 2px 0; font-size: 13px; }
+      #status { margin-top: 8px; min-height: 20px; }
+      .error { color: #b00020; }
+      .success { color: #0a7b34; }
+      @media (max-width: 900px) { .toolbar { grid-template-columns: 1fr; } }
+      /* Sidebar */
+      /* Collapse/expand */
+      .card .hdr { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+      .card.collapsed > .details { display:none; }
+      .card.expanded { grid-column: 1 / -1; }
+      .card .toggle { padding:4px 8px; font-size:12px; border:1px solid #e5e7eb; background:#fff; border-radius:6px; cursor:pointer; }
+      .card .toggle:hover { background:#f3f4f6; }
+      /* Components (read-only checklist) */
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 2px solid #fff; background: #000000; box-shadow: 2px 0 8px rgba(255,255,255,0.1); z-index: 100; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; color: #ffffff; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #ffffff; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.2); }
+      .sidebar a.active { background: #333333; border-color: #ffffff; }
+      .sidebar a:hover { background: #1a1a1a; }
+      .sidebar .logout-btn { background: #ff0000; border-color: #ff0000; margin-top: 20px; font-weight: 600; cursor: pointer; }
+      .sidebar .logout-btn:hover { background: #cc0000; border-color: #cc0000; }
+      /* Components (read-only checklist) */
+      .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 6px; }
+      .comp-item { border: 1px solid #e6e6e6; background: #f9fafb; border-radius: 8px; padding: 8px; }
+      .comp-item.present { background: #f0fff4; border-color: #b7ebc6; }
+      .comp-item label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+      .comp-item .model { margin-top: 6px; font-size: 12px; color: #333; word-break: break-word; }
+      /* Summary cards */
+      .summary-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:12px; margin:12px 0; }
+      .summary-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+      .summary-card .sum-title { color:#475569; font-size:13px; }
+      .summary-card .sum-num { font-size:24px; font-weight:800; color:#0b5bd3; }
+      /* Calendar */
+      .cal-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+      .cal-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+      .cal-nav { display:flex; align-items:center; gap:8px; }
+      .cal-title { font-weight:700; }
+      .cal-weekdays { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; margin-bottom:6px; color:#64748b; font-size:12px; }
+      .cal-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }
+      .cal-cell { border:1px dashed #e5e7eb; border-radius:8px; min-height:64px; padding:6px; display:flex; flex-direction:column; cursor: pointer; }
+      .cal-cell.blank { background:#f8fafc; cursor: default; }
+      .cal-cell.has { border-color:#0b5bd3; box-shadow: inset 0 0 0 1px rgba(11,91,211,0.15); }
+      .cal-cell .day { font-size:12px; color:#64748b; }
+      .cal-cell .cnt { margin-top:auto; display:flex; gap:8px; font-weight:700; }
+      .cal-cell .cnt .b { color:#1b5e20; }
+      .cal-cell .cnt .c { color:#b45309; }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">VA Platform</a>
+      <a href="pc-breakdown-history.html">VA Records</a>
+      <a href="bundle-presets.html">Bundle Presets</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Admin</h2>
+      <a href="admin/admin-account.html">Admin Accounts</a>
+      <h2 style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">Account</h2>
+      <a href="#" id="logout-link" class="logout-btn" style="border-color: rgba(255, 99, 99, 0.4); color: #ff6b6b;">Log out</a>
+    </aside>
+    <script>
+      // Sidebar highlight + permission filter + route guard
+      function getCurrentUser() {
+        try {
+          const cu = JSON.parse(sessionStorage.getItem('currentUser')||'null');
+          if (cu) return cu;
+          const au = JSON.parse(sessionStorage.getItem('adminUser')||'null');
+          if (au) return { username: au.username || 'admin', role: 'admin', permissions: {} };
+          return null;
+        } catch { return null; }
+      }
+      function hasKey(perms, path) { return path.split('.').reduce((acc,k)=> (acc && acc[k]!=null)? acc[k] : undefined, perms) === true; }
+      function isAllowed(href, user) {
+        if (!user) return false;
+        if ((user.role||'') === 'admin') return true;
+        const p = user.permissions || {};
+        const map = {
+          'index.html': ['va.inventory','sales.inventory','techArea.inventory'],
+          'pc-build-tracker.html': ['va.pcBuild','sales.pcBuild'],
+          'follow-up.html': ['va.followup','sales.followup'],
+          'service-tracker.html': ['va.serviceTracker','techArea.serviceTracker'],
+          'service-history.html': ['va.serviceHistory'],
+'build-history.html': ['va.buildHistory','sales.buildHistory'],
+          'pc-breakdown.html': ['techArea.pcBreakdown'],
+          'pc-breakdown-history.html': ['techArea.pcBreakdownHistory'],
+          'bundle-presets.html': ['sales.bundlePresets'],
+          'technical-area.html': ['techArea.technicalArea'],
+          'technician-logs.html': ['techArea.technicianLogs'],
+          'cashier.html': ['sales.cashier']
+        };
+        if (href.startsWith('admin/')) return user.role === 'admin';
+        const file = href.split('/').pop();
+        const keys = map[file] || [];
+        if (keys.length === 0) return true;
+        return keys.some(k => hasKey(p, k));
+      }
+      function filterSidebarAndGuard() {
+        const user = getCurrentUser();
+        if (!user) { window.location.href = 'login.html'; return; }
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+          if (!isAllowed(href, user)) a.style.display = 'none';
+        });
+        const adminHeader = Array.from(document.querySelectorAll('.sidebar h2')).find(h=>/Admin/i.test(h.textContent||''));
+        const hasVisibleAdminLink = Array.from(document.querySelectorAll('.sidebar a[href^="admin/"]')).some(a => a.style.display !== 'none');
+        if (adminHeader && !hasVisibleAdminLink) adminHeader.style.display = 'none';
+        const cur = location.pathname.split('/').pop();
+        if (!isAllowed(cur, user)) {
+          const firstAllowed = Array.from(document.querySelectorAll('.sidebar a')).map(a=>a.getAttribute('href')||'').find(h=>isAllowed(h,user));
+          window.location.href = firstAllowed || 'login.html?reason=no_access';
+        }
+      }
+      document.addEventListener('DOMContentLoaded', filterSidebarAndGuard);
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        const btn = document.getElementById('logout-link');
+        if (!btn) return;
+        btn.addEventListener('click', function(ev){
+          ev.preventDefault();
+          try { sessionStorage.removeItem('currentUser'); localStorage.removeItem('currentUser'); } catch (e) {}
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+
+    <h1>Build History</h1>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="sum-title">Bundle total</div>
+        <div class="sum-num" id="sum-bundle">0</div>
+      </div>
+      <div class="summary-card">
+        <div class="sum-title">Custom total</div>
+        <div class="sum-num" id="sum-custom">0</div>
+      </div>
+    </div>
+
+    <div class="cal-card" style="margin-bottom:12px">
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button type="button" id="cal-prev">&#8249;</button>
+          <div class="cal-title" id="cal-title"></div>
+          <button type="button" id="cal-next">&#8250;</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="muted" id="cal-detail">Click a day to see bundle/custom totals.</div>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search by build name, code, employee, technician, or phone" autofocus />
+      <span class="muted" id="count">0 records</span>
+      <span class="muted" id="kindTotals">Bundle: 0 • Custom: 0</span>
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <div id="status" class="muted"></div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      const gridEl = document.getElementById('grid');
+      const statusEl = document.getElementById('status');
+      const countEl = document.getElementById('count');
+      const kindTotalsEl = document.getElementById('kindTotals');
+      const searchEl = document.getElementById('search');
+      const sumBundleEl = document.getElementById('sum-bundle');
+      const sumCustomEl = document.getElementById('sum-custom');
+      // Calendar elements and state
+      const calTitleEl = document.getElementById('cal-title');
+      const calGridEl = document.getElementById('cal-grid');
+      const calDetailEl = document.getElementById('cal-detail');
+      const calPrevBtn = document.getElementById('cal-prev');
+      const calNextBtn = document.getElementById('cal-next');
+      let calYear = (new Date()).getFullYear();
+      let calMonth = (new Date()).getMonth();
+      function monthTitle(y,m){ try { return new Date(y,m,1).toLocaleString(undefined,{ month:'long', year:'numeric' }); } catch { return `${y}-${String(m+1).padStart(2,'0')}`; } }
+      function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+      function renderCalendar(){
+        if (!calGridEl || !calTitleEl) return;
+        calTitleEl.textContent = monthTitle(calYear, calMonth);
+        const firstDow = new Date(calYear, calMonth, 1).getDay();
+        const totalDays = daysInMonth(calYear, calMonth);
+        const counts = Array.from({length: totalDays}, () => ({ bundle:0, custom:0 }));
+        try {
+          for (const [, rec] of Object.entries(histCache||{})) {
+            const ts = Number((rec||{}).completedAt||0);
+            if (!Number.isFinite(ts) || ts <= 0) continue;
+            const d = new Date(ts);
+            if (d.getFullYear() !== calYear || d.getMonth() !== calMonth) continue;
+            const idx = d.getDate() - 1;
+            const k = String((rec||{}).buildKind || 'bundle').toLowerCase();
+            if (k === 'custom') counts[idx].custom++; else counts[idx].bundle++;
+          }
+        } catch {}
+        const frag = document.createDocumentFragment();
+        calGridEl.innerHTML = '';
+        for (let i=0;i<firstDow;i++){ const div = document.createElement('div'); div.className='cal-cell blank'; frag.appendChild(div); }
+        for (let day=1; day<=totalDays; day++){
+          const c = counts[day-1] || {bundle:0, custom:0};
+          const div = document.createElement('div');
+          const has = (c.bundle + c.custom) > 0;
+          div.className = 'cal-cell' + (has ? ' has' : '');
+          div.innerHTML = `<div class="day">${day}</div><div class="cnt"><span class="b">B:${c.bundle}</span><span class="c">C:${c.custom}</span></div>`;
+          div.addEventListener('click', () => {
+            if (!calDetailEl) return;
+            const dt = new Date(calYear, calMonth, day);
+            const label = (()=>{ try { return dt.toLocaleDateString(); } catch { return `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`; } })();
+            calDetailEl.textContent = `${label} — Bundle: ${c.bundle}, Custom: ${c.custom}`;
+          });
+          frag.appendChild(div);
+        }
+        calGridEl.appendChild(frag);
+      }
+      if (calPrevBtn) calPrevBtn.addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+      if (calNextBtn) calNextBtn.addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+
+      function fmtDate(ts) { try { return ts ? new Date(ts).toLocaleString() : '-'; } catch { return '-'; } }
+      function fmtDuration(ms) {
+        const n = Number(ms||0); if (!n || n < 0) return '';
+        const mins = Math.floor(n/60000); const secs = Math.floor((n%60000)/1000);
+        return `${mins}m ${String(secs).padStart(2,'0')}s`;
+      }
+      function setStatus(msg, kind = 'muted') { statusEl.className = kind; statusEl.textContent = msg || ''; }
+
+      function esc(s) { return String(s ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c])); }
+      const BUILD_TIME_LIMITS = {
+        'low end pc build': 60*60*1000,
+        'mid pc build without AIO': 1.5*60*60*1000,
+        'mid pc build with AIO': 2*60*60*1000,
+        'hind end pc build': 4.5*60*60*1000,
+        'high end pc build': 4.5*60*60*1000,
+      };
+      function limitForType(t){ return BUILD_TIME_LIMITS[String(t||'').toLowerCase()] ?? BUILD_TIME_LIMITS['low end pc build']; }
+
+      function normalizeRemarks(raw) {
+        const s = String(raw || '').trim().replace(/^[\\'\"]+|[\\'\"]+$/g, '');
+        const m = {
+          'in stock': 'In Stock', 'in': 'In Stock', 'stock': 'In Stock',
+          'low stock': 'Low Stock', 'low': 'Low Stock',
+          'no stock': 'No Stock', 'none': 'No Stock', 'no': 'No Stock'
+        };
+        return m[s.toLowerCase()] || '';
+      }
+      function stockClass(r) {
+        if (r === 'In Stock') return 'stock-ok';
+        if (r === 'Low Stock') return 'stock-low';
+        if (r === 'No Stock') return 'stock-none';
+        return '';
+      }
+
+      const COMPONENT_FIELDS = [
+        { key: 'cpu', label: 'Processor' },
+        { key: 'gpu', label: 'GPU' },
+        { key: 'motherboard', label: 'Motherboard' },
+        { key: 'ramType', label: 'RAM Type' },
+        { key: 'ram', label: 'RAM' },
+        { key: 'storage', label: 'Storage' },
+        { key: 'psu', label: 'Power Supply' },
+        { key: 'cooler', label: 'Cooler' },
+        { key: 'fans', label: 'Additional Fans' },
+        { key: 'casing', label: 'Casing' },
+      ];
+
+      const histRef = ref(db, 'pc_builds_history');
+      let histCache = {};
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const entries = Object.entries(histCache);
+        // compute overall totals (all-time)
+        let totBundle = 0, totCustom = 0;
+        for (const [, rec] of entries) {
+          const k = String((rec||{}).buildKind || 'bundle').toLowerCase();
+          if (k === 'bundle') totBundle++; else if (k === 'custom') totCustom++;
+        }
+        if (sumBundleEl) sumBundleEl.textContent = String(totBundle);
+        if (sumCustomEl) sumCustomEl.textContent = String(totCustom);
+        // newest completed first
+        entries.sort((a,b) => (b[1].completedAt||0) - (a[1].completedAt||0));
+        gridEl.innerHTML = '';
+        let visible = 0;
+        let bundleVis = 0, customVis = 0;
+        for (const [id, rec] of entries) {
+          const hay = `${rec.buildName||''} ${rec.buildCode||''} ${rec.employee||''} ${rec.technician||''} ${rec.builtBy||''} ${rec.phone||''}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          visible++;
+          const kind = String(rec.buildKind || 'bundle').toLowerCase();
+          if (kind === 'bundle') bundleVis++; else if (kind === 'custom') customVis++;
+          const logs = Object.entries(rec.logs || {}).map(([k,v]) => ({ id:k, ...(v||{}) }))
+            .sort((a,b) => (a.at||0) - (b.at||0));
+          const logsHtml = logs.length ? `<ul class=\"logs\">${logs.map(l => `<li><span class=\\\"muted\\\">${fmtDate(l.at)} - </span>${(l.message||'').toString()}</li>`).join('')}</ul>` : `<div class=\\\"muted\\\">No logs.</div>`;
+          const card = document.createElement('div');
+          card.className = 'card collapsed';
+          card.dataset.id = id;
+          const comps = rec.components || {};
+          const compHtml = `<div class=\"comp-grid\">` + COMPONENT_FIELDS.map(({key,label}) => {
+            const item = comps[key] || {};
+            const present = !!item.present;
+            const presentCls = present ? ' present' : '';
+            const model = esc(item.model || '');
+            const remarksRaw = (item.remarks || '').toString();
+            const remarks = normalizeRemarks(remarksRaw);
+            const stockCls = stockClass(remarks);
+            const stockBadge = remarks ? `<span class="badge ${stockCls}">${remarks}</span>` : '';
+            return `<div class="comp-item${presentCls}"><label><input type="checkbox" disabled ${present?'checked':''}/> ${label}</label>${model?`<div class="model">${model}</div>`:''}${stockBadge?`<div style="margin-top:6px;">${stockBadge}</div>`:''}</div>`;
+          }).join('') + `</div>`;
+          const codeVal = rec.buildCode || ('#'+id.slice(0,6));
+          const kindBadge = (kind === 'custom') ? '<span class="badge kind kind-custom">Custom</span>' : '<span class="badge kind kind-bundle">Bundle</span>';
+          card.innerHTML = `
+            <div class=\"hdr\">\r
+              <div class=\"type-line\"><strong>${esc(rec.buildName || 'PC Build')}</strong>${kindBadge}<span class=\"build-code\">${codeVal}</span><button class=\"copyCode small\" data-code=\"${codeVal}\">Copy</button></div>
+              <button class=\"toggle\">Expand</button>
+            </div>
+            <div class=\"details\">\r
+              <div class=\"row\"><strong>Employee</strong><div class=\"fill\">${esc(rec.employee || '-')}</div></div>
+              <div class=\"row\"><strong>Technician</strong><div class=\"fill\">${esc(rec.technician || rec.builtBy || '-')}</div></div>
+              <div class=\"row\"><strong>Client Phone</strong><div class=\"fill\">${esc(rec.phone || '-')}</div></div>
+              <div class=\"statuses\"> 
+                <div class=\"status-line\"><span>Started</span><span class=\"muted\">${fmtDate(rec.startedAt)}</span></div>
+                <div class=\"status-line\"><span>Completed</span><span class=\"badge\">${fmtDate(rec.completedAt)}</span></div>
+              </div>
+              ${(() => { const list=[]; const dBuild = Number(rec.buildDurationMs||0) || (rec.completedAt && rec.buildingStartedAt ? (Number(rec.completedAt)-Number(rec.buildingStartedAt)) : (rec.completedAt && rec.startedAt ? (Number(rec.completedAt)-Number(rec.startedAt)) : 0)); const dFin = Number(rec.finalizingDurationMs||0) || (rec.completedAt && rec.finalizingStartedAt ? (Number(rec.completedAt)-Number(rec.finalizingStartedAt)) : 0); const dPack = Number(rec.packagingDurationMs||0) || (rec.completedAt && rec.packagingStartedAt ? (Number(rec.completedAt)-Number(rec.packagingStartedAt)) : 0); const total = (dBuild||0)+(dFin||0)+(dPack||0); const over = total > limitForType(rec.buildType); const totalLine = `<div class=\\\"status-line\\\"><span>Total time</span><span class=\\\"${over?'over':''}\\\">${fmtDuration(total)}</span></div>`; if (dBuild) list.push(`start build: ${fmtDuration(dBuild)}`); if (dFin) list.push(`finalizing build: ${fmtDuration(dFin)}`); if (dPack) list.push(`packaging: ${fmtDuration(dPack)}`); return totalLine + (list.length ? `<ul class=\\\"muted\\\" style=\\\"margin:4px 0;\\\">${list.map(t=>`<li>${t}</li>`).join('')}</ul>` : ''); })()}
+              <div class=\"status-line\"><span>Ready/Pickup</span><span class=\"muted\">${fmtDate(rec.pickupAt || rec.readyAt)}</span></div>
+              <div><strong>Components</strong>${compHtml}</div>
+              <div><strong>Update logs</strong>${logsHtml}</div>
+            </div>
+          `;
+          gridEl.appendChild(card);
+        }
+        countEl.textContent = `${visible} / ${entries.length} records`;
+        if (kindTotalsEl) kindTotalsEl.textContent = `Bundle: ${bundleVis} • Custom: ${customVis}`;
+      }
+
+      onValue(histRef, (snap) => { histCache = snap.val() || {}; render(); renderCalendar(); }, (err) => setStatus(`Realtime error: ${err.message}`, 'error'));
+      searchEl.addEventListener('input', render);
+      gridEl.addEventListener('click', async (e) => {
+        const t = e.target;
+        if (!(t instanceof HTMLElement)) return;
+        if (t.classList.contains('toggle')) {
+          const card = t.closest('.card');
+          if (!card) return;
+          const willExpand = card.classList.contains('collapsed');
+          if (willExpand) {
+            // Collapse all other cards first
+            gridEl.querySelectorAll('.card').forEach(c => {
+              if (c !== card) {
+                c.classList.add('collapsed');
+                c.classList.remove('expanded');
+                const btn = c.querySelector('.toggle');
+                if (btn) btn.textContent = 'Expand';
+              }
+            });
+            card.classList.remove('collapsed');
+            card.classList.add('expanded');
+            t.textContent = 'Collapse';
+          } else {
+            card.classList.add('collapsed');
+            card.classList.remove('expanded');
+            t.textContent = 'Expand';
+          }
+          return;
+        }
+        if (t.classList.contains('copyCode')) {
+          const code = (t.getAttribute('data-code')||'').toString().trim();
+          if (!code) { setStatus('No code to copy.', 'error'); return; }
+          try {
+            await navigator.clipboard.writeText(code);
+            const prev = t.textContent; t.textContent = 'Copied';
+            setTimeout(() => { t.textContent = prev || 'Copy'; }, 1200);
+            setStatus('Build code copied.', 'success');
+          } catch (err) {
+            setStatus('Failed to copy.', 'error');
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

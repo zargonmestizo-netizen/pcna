@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Serial Code Lookup</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body { margin: 24px 24px 24px 240px; max-width: 900px; background: #fafafa; }
+      h1 { margin: 0 0 16px; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 200px; padding: 24px 12px; border-right: 1px solid #eee; background: #fafafa; }
+      .sidebar h2 { font-size: 16px; margin: 0 0 12px; }
+      .sidebar a { display: block; padding: 8px 10px; text-decoration: none; color: #0b5bd3; border-radius: 6px; margin: 4px 0; }
+      .sidebar a.active { background: #eaf1ff; }
+      .search-card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,.06); }
+      .search-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: end; }
+      .search-row input { padding: 12px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+      .search-row button { padding: 12px 20px; cursor: pointer; border: 1px solid #0b5bd3; background: #0b5bd3; color: #fff; border-radius: 8px; font-weight: 600; }
+      .search-row button.secondary { background: #fff; color: #0b5bd3; }
+      .result-card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,.06); display: none; }
+      .result-card.show { display: block; }
+      .result-title { font-size: 24px; font-weight: 700; margin: 0 0 12px; }
+      .meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+      .meta-item { padding: 10px; background: #f9f9f9; border-radius: 6px; }
+      .meta-label { font-size: 12px; color: #666; font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+      .meta-value { font-size: 15px; color: #333; }
+      .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #e8f5e9; color: #2e7d32; }
+      .badge.warning { background: #fff3e0; color: #f57c00; }
+      .badge.info { background: #e3f2fd; color: #1976d2; }
+      .logs-section { margin-top: 16px; }
+      .logs-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+      .logs-list { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; background: #f9f9f9; border-radius: 8px; padding: 12px; }
+      .logs-list li { padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+      .logs-list li:last-child { border-bottom: none; }
+      .log-time { color: #666; font-size: 12px; margin-right: 8px; }
+      .error-msg { color: #b00020; padding: 16px; background: #fff1f0; border: 1px solid #f3c2be; border-radius: 8px; margin-top: 16px; }
+      .serial-code { font-family: 'Courier New', monospace; font-weight: bold; color: #0b5bd3; font-size: 18px; }
+      .empty-state { text-align: center; padding: 40px; color: #999; }
+      @media (max-width: 750px) {
+        body { margin: 24px; }
+        .sidebar { display: none; }
+        .meta-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <a href="index.html">Inventory</a>
+      <a href="pc-build-tracker.html">PC Build Tracker</a>
+      <a href="follow-up.html">Follow Up</a>
+      <a href="service-tracker.html">Service Tracker</a>
+      <a href="service-history.html">Service History</a>
+      <a href="build-history.html">Build History</a>
+      <a href="pc-breakdown.html">PC Breakdown</a>
+      <a href="pc-breakdown-history.html">PC Breakdown History</a>
+      <a href="technical-area.html">Technical Area</a>
+      <a href="technician-logs.html">Technician Logs</a>
+      <a href="cashier.html">Cashier</a>
+    </aside>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (location.pathname.endsWith(href)) a.classList.add('active');
+        });
+      });
+    </script>
+
+    <h1>🔍 Serial Code Lookup</h1>
+
+    <div class="search-card">
+      <label for="serial-input" style="display: block; margin-bottom: 8px; font-weight: 600;">Enter Serial Code</label>
+      <div class="search-row">
+        <input id="serial-input" type="text" placeholder="e.g. PCB-ABCD1234-EFGH" />
+        <button id="search-btn">Search</button>
+        <button id="copy-link-btn" class="secondary">Copy Link</button>
+      </div>
+    </div>
+
+    <div id="result-card" class="result-card">
+      <div class="result-title" id="build-title">—</div>
+      <div style="margin-bottom: 16px;">
+        <span style="font-size: 13px; color: #666; margin-right: 8px;">Serial Code:</span>
+        <span class="serial-code" id="serial-code">—</span>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Employee</div>
+          <div class="meta-value" id="employee">—</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Build Type</div>
+          <div class="meta-value" id="build-type">—</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Client Phone</div>
+          <div class="meta-value" id="phone">—</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Created</div>
+          <div class="meta-value" id="created-at">—</div>
+        </div>
+      </div>
+
+      <div style="margin: 16px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+        <div>
+          <span style="font-size: 12px; color: #666; display: block; margin-bottom: 4px;">Technical Status</span>
+          <span class="badge warning" id="tech-status">—</span>
+        </div>
+        <div>
+          <span style="font-size: 12px; color: #666; display: block; margin-bottom: 4px;">Build Status</span>
+          <span class="badge" id="build-status">—</span>
+        </div>
+      </div>
+
+      <div class="logs-section">
+        <div class="logs-title">📋 Build Updates</div>
+        <ul id="logs-list" class="logs-list">
+          <li class="empty-state">No updates yet.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="error-msg" class="error-msg" style="display: none;"></div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+      import { getDatabase, ref, get, onValue } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDrf8KbnRWO25klrmajo41Ob0ZyETvPs9o",
+        authDomain: "pcbyte-273a6.firebaseapp.com",
+        databaseURL: "https://pcbyte-273a6-default-rtdb.firebaseio.com",
+        projectId: "pcbyte-273a6",
+        storageBucket: "pcbyte-273a6.firebasestorage.app",
+        messagingSenderId: "893343061871",
+        appId: "1:893343061871:web:3cddc37686c2ce0140fa9a",
+        measurementId: "G-CVX4ZMWJKC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      // DOM Elements
+      const serialInput = document.getElementById('serial-input');
+      const searchBtn = document.getElementById('search-btn');
+      const copyLinkBtn = document.getElementById('copy-link-btn');
+      const resultCard = document.getElementById('result-card');
+      const errorMsg = document.getElementById('error-msg');
+
+      // Result fields
+      const buildTitle = document.getElementById('build-title');
+      const serialCode = document.getElementById('serial-code');
+      const employee = document.getElementById('employee');
+      const buildType = document.getElementById('build-type');
+      const phone = document.getElementById('phone');
+      const createdAt = document.getElementById('created-at');
+      const techStatus = document.getElementById('tech-status');
+      const buildStatus = document.getElementById('build-status');
+      const logsList = document.getElementById('logs-list');
+
+      let unsubscribe = null; // To store the onValue unsubscribe function
+
+      function fmtDate(ts) {
+        if (!ts) return '-';
+        try { return new Date(ts).toLocaleString(); } catch { return '-'; }
+      }
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.style.display = 'block';
+        resultCard.classList.remove('show');
+      }
+
+      function hideError() {
+        errorMsg.style.display = 'none';
+      }
+
+      function getStatusBadgeClass(status) {
+        if (!status) return 'badge';
+        const lower = status.toLowerCase();
+        if (lower.includes('completed') || lower.includes('received')) return 'badge';
+        if (lower.includes('preparing') || lower.includes('building') || lower.includes('queue')) return 'badge warning';
+        return 'badge info';
+      }
+
+      async function searchSerial(code) {
+        if (!code) {
+          showError('Please enter a serial code.');
+          return;
+        }
+
+        hideError();
+
+        // Unsubscribe from previous listener if any
+        if (unsubscribe) {
+          unsubscribe();
+          unsubscribe = null;
+        }
+
+        try {
+          // Search active records in both builds and service tickets
+          const [buildsSnap, ticketsSnap] = await Promise.all([
+            get(ref(db, 'pc_builds')),
+            get(ref(db, 'pc_service_tickets'))
+          ]);
+
+          let foundKind = null; // 'build' | 'service'
+          let foundId = null;
+          let found = null;
+
+          if (buildsSnap.exists()) {
+            for (const [id, build] of Object.entries(buildsSnap.val())) {
+              if (build.buildCode === code) { foundKind = 'build'; foundId = id; found = build; break; }
+            }
+          }
+          if (!found && ticketsSnap.exists()) {
+            for (const [id, t] of Object.entries(ticketsSnap.val())) {
+              if (t.ticketCode === code) { foundKind = 'service'; foundId = id; found = t; break; }
+            }
+          }
+
+          // If not found in active, search histories
+          if (!found) {
+            const [histBuildsSnap, histTicketsSnap] = await Promise.all([
+              get(ref(db, 'pc_builds_history')),
+              get(ref(db, 'pc_service_history'))
+            ]);
+            if (histBuildsSnap.exists()) {
+              for (const [id, build] of Object.entries(histBuildsSnap.val())) {
+                if (build.buildCode === code) { foundKind = 'build'; foundId = id; found = { ...build, _isHistory: true }; break; }
+              }
+            }
+            if (!found && histTicketsSnap.exists()) {
+              for (const [id, t] of Object.entries(histTicketsSnap.val())) {
+                if (t.ticketCode === code) { foundKind = 'service'; foundId = id; found = { ...t, _isHistory: true }; break; }
+              }
+            }
+          }
+
+          if (!found) {
+            showError(`Serial code "${code}" not found.`);
+            return;
+          }
+
+          // Display record
+          displayBuild(found, foundId, foundKind);
+
+          // Set up real-time listener if not from history
+          if (!found._isHistory) {
+            const path = foundKind === 'service' ? `pc_service_tickets/${foundId}` : `pc_builds/${foundId}`;
+            const recRef = ref(db, path);
+            unsubscribe = onValue(recRef, (snapshot) => {
+              const updated = snapshot.val();
+              if (updated) displayBuild(updated, foundId, foundKind);
+            });
+          }
+
+        } catch (err) {
+          showError(`Error: ${err.message}`);
+        }
+      }
+
+      function displayBuild(rec, id, kind) {
+        const isService = kind === 'service' || (!!rec.ticketCode && !rec.buildCode);
+        resultCard.classList.add('show');
+
+        // Update labels for first two meta items depending on record type
+        const metaLabels = document.querySelectorAll('.meta-label');
+        if (metaLabels.length >= 2) {
+          metaLabels[0].textContent = isService ? 'Client' : 'Employee';
+          metaLabels[1].textContent = isService ? 'Device' : 'Build Type';
+        }
+
+        buildTitle.textContent = (rec.buildName || rec.clientName || 'Record').toString();
+        const codeVal = rec.buildCode || rec.ticketCode || 'N/A';
+        serialCode.textContent = codeVal;
+        employee.textContent = (isService ? rec.clientName : rec.employee) || '—';
+        buildType.textContent = (isService ? rec.device : rec.buildType) || '—';
+        phone.textContent = rec.phone || '—';
+        createdAt.textContent = fmtDate(rec.createdAt);
+
+        const techVal = isService ? (rec.status || 'N/A') : (rec.technicalStatus || 'N/A');
+        techStatus.textContent = techVal;
+        techStatus.className = getStatusBadgeClass(techVal);
+
+        const buildVal = isService ? (rec.priority || 'N/A') : (rec.buildStatus || 'N/A');
+        buildStatus.textContent = buildVal;
+        buildStatus.className = getStatusBadgeClass(buildVal);
+
+        // Display logs
+        const logs = rec.logs || {};
+        const logEntries = Object.entries(logs)
+          .map(([k, v]) => ({ id: k, ...(v || {}) }))
+          .sort((a, b) => (b.at || 0) - (a.at || 0));
+
+        if (logEntries.length === 0) {
+          logsList.innerHTML = '<li class="empty-state">No updates yet.</li>';
+        } else {
+          logsList.innerHTML = logEntries
+            .map(log => `<li><span class="log-time">${fmtDate(log.at)}</span>${log.message || ''}</li>`)
+            .join('');
+        }
+
+        // Update URL with whichever code the record has
+        const url = new URL(location.href);
+        url.searchParams.set('code', codeVal);
+        history.replaceState(null, '', url.toString());
+      }
+
+      // Event listeners
+      searchBtn.addEventListener('click', () => {
+        const code = (serialInput.value || '').trim().toUpperCase();
+        searchSerial(code);
+      });
+
+      serialInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const code = (serialInput.value || '').trim().toUpperCase();
+          searchSerial(code);
+        }
+      });
+
+      copyLinkBtn.addEventListener('click', async () => {
+        const code = (serialInput.value || '').trim().toUpperCase();
+        if (!code) {
+          showError('Please enter a serial code first.');
+          return;
+        }
+
+        const url = `${location.origin}${location.pathname}?code=${encodeURIComponent(code)}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          copyLinkBtn.textContent = '✓ Copied';
+          setTimeout(() => {
+            copyLinkBtn.textContent = 'Copy Link';
+          }, 2000);
+        } catch (err) {
+          showError('Failed to copy link to clipboard.');
+        }
+      });
+
+      // Auto-search if URL has ?code= parameter
+      const urlParams = new URLSearchParams(location.search);
+      const codeParam = urlParams.get('code');
+      if (codeParam) {
+        serialInput.value = codeParam.toUpperCase();
+        searchSerial(codeParam.toUpperCase());
+      }
+    </script>
+  </body>
+</html>
